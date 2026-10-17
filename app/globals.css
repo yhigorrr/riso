@@ -1,0 +1,179 @@
+@import "tailwindcss";
+
+@font-face {
+    font-family: Outfit;
+    src: url("/fonts/outfit.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Noto Sans HK";
+    src: url("/fonts/noto-sans-hk.woff2") format("woff2");
+    font-weight: 900;
+    font-display: swap;
+}
+
+@theme {
+    /* Type */
+    --font-*: initial;
+    --font-sans: Outfit, sans-serif;
+    --text-*: initial;
+    --text-2xs: 0.625rem; /* 10px, labels and counters */
+    --text-xs: 0.6875rem; /* 11px, meta, status, tooltips */
+    --text-sm: 0.75rem; /* 12px, control labels */
+    --text-base: 0.8125rem; /* 13px, body */
+    --text-lg: 0.875rem; /* 14px, slider readout */
+    --text-xl: 1.25rem; /* 20px, number fields */
+    --text-wordmark: 2.4375rem; /* 39px */
+    --text-display: 3rem; /* 48px, loader */
+    --font-weight-*: initial;
+    --font-weight-normal: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-wordmark: 650;
+
+    /* Colour */
+    --color-*: initial;
+    --color-white: #fff;
+    --color-ink: #1a1a1a;
+    --color-muted: #717171;
+    --color-faint: #999;
+    --color-line: #dfdfdf;
+    --color-surface: #f0f0f0;
+    --color-canvas: #eeeeec;
+    --color-blue: #1860fc;
+    --color-orange: #ff6c2d;
+    --color-lime: #c3e600;
+
+    /* Shadows */
+    --shadow-*: initial;
+    --shadow-pill: 0 1px 3px #00000011;
+    --shadow-artboard: 0 2px 12px #0000000d;
+    --shadow-pop: 0 4px 16px #0000001a;
+    --shadow-drawer: 0 -4px 24px #0000001a;
+    --text-shadow-chip: 0 1px 3px #00000099;
+
+    /* Breakpoints */
+    --breakpoint-*: initial;
+    --breakpoint-phone: 680px;
+    --breakpoint-tablet: 850px;
+    --breakpoint-wide: 1500px;
+}
+
+/* Range thumbs need a vendor pseudo-element each; one rule per engine so neither invalidates the other. */
+@custom-variant thumb {
+    &::-webkit-slider-thumb {
+        @slot;
+    }
+    &::-moz-range-thumb {
+        @slot;
+    }
+}
+
+@utility crosshair {
+    background:
+        linear-gradient(90deg, transparent 5px, var(--color-blue) 5px 7px, transparent 7px),
+        linear-gradient(transparent 5px, var(--color-blue) 5px 7px, transparent 7px);
+}
+
+@utility print-grid {
+    background-image:
+        linear-gradient(#88888822 1px, transparent 1px),
+        linear-gradient(90deg, #88888822 1px, transparent 1px);
+    background-size: 5% 5%;
+}
+
+@layer base {
+    * {
+        scrollbar-width: none;
+    }
+    ::-webkit-scrollbar {
+        display: none;
+    }
+    body {
+        font-size: var(--text-base);
+        color: var(--color-ink);
+        background: var(--color-white);
+        font-synthesis: none;
+    }
+    button,
+    select,
+    summary {
+        cursor: pointer;
+    }
+    button {
+        touch-action: manipulation;
+    }
+    button:disabled {
+        opacity: 0.35;
+        cursor: default;
+    }
+    button:active:not(:disabled) {
+        transform: scale(0.97);
+    }
+    button,
+    a,
+    input,
+    select,
+    summary {
+        -webkit-tap-highlight-color: transparent;
+    }
+    :focus-visible {
+        outline: 2px solid var(--color-blue);
+        outline-offset: 3px;
+    }
+    input[type="color"] {
+        width: 22px;
+        height: 22px;
+        flex-shrink: 0;
+        padding: 0;
+        cursor: pointer;
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper {
+        padding: 0;
+    }
+    input[type="color"]::-webkit-color-swatch {
+        border: 1px solid #00000022;
+        border-radius: 50%;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation: none !important;
+            transition: none !important;
+        }
+    }
+}
+
+/* Transform frame (Moveable renders these) */
+.moveable-control-box.riso-box {
+    --moveable-color: var(--color-blue);
+    mix-blend-mode: multiply;
+    opacity: 0.8;
+}
+.riso-box.riso-box .moveable-line.moveable-direction {
+    height: 12px;
+    background: linear-gradient(transparent 5px, var(--color-blue) 5px 7px, transparent 7px);
+    mask: linear-gradient(
+        90deg,
+        transparent 8px,
+        #000 8px calc(100% - 8px),
+        transparent calc(100% - 8px)
+    );
+}
+.riso-box.riso-box .moveable-control.moveable-direction {
+    width: 16px;
+    height: 16px;
+    margin: -8px 0 0 -8px;
+    border: 0;
+    border-radius: 0;
+    background: linear-gradient(var(--color-blue), var(--color-blue)) center / 10px 10px no-repeat;
+    mask: radial-gradient(circle, transparent 2px, #000 2.5px);
+}
+.riso-box.riso-box.riso-box .moveable-around-control {
+    width: 40px;
+    height: 40px;
+    left: -20px;
+    top: -20px;
+}

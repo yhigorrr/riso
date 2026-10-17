@@ -1,0 +1,7 @@
+packages:
+    - .
+minimumReleaseAge: 10080
+trustPolicy: no-downgrade
+overrides:
+    eslint-import-resolver-typescript: 4.4.5
+    semver: 7.7.2
