@@ -405,7 +405,7 @@ export default function Studio() {
                 <main className="grid h-dvh grid-cols-[minmax(0,1fr)_var(--inspector-w)] [--inspector-w:320px] wide:[--inspector-w:350px] max-tablet:[--inspector-w:285px] max-phone:block max-phone:p-2 max-phone:[--inspector-w:0px]">
                     <section
                         data-stage
-                        className="relative my-2 ml-2 flex min-h-0 min-w-0 flex-col rounded-3xl bg-canvas in-data-[embed=dialog]:right-(--inspector-w)! max-phone:m-0 max-phone:h-[calc(100dvh-16px)]"
+                        className="relative my-2 ml-2 flex min-h-0 min-w-0 flex-col rounded-3xl bg-canvas in-data-embed:m-0 in-data-embed:rounded-none in-data-[embed=dialog]:right-(--inspector-w)! transition-[right] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] max-phone:m-0 max-phone:h-[calc(100dvh-16px)]"
                         aria-label="Artwork"
                     >
                         <header
