@@ -12,6 +12,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     return (
         <html lang="en" suppressHydrationWarning>
             <body>
+                <link
+                    rel="preload"
+                    href="/fonts/zarathustra.woff2"
+                    as="font"
+                    type="font/woff2"
+                    crossOrigin=""
+                />
                 {children}
                 <Script src="https://www.yhigorrr.xyz/play/embed.js" strategy="beforeInteractive" />
             </body>

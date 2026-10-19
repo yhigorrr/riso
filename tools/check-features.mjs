@@ -15,7 +15,7 @@ const ready = async () => {
 try {
     await page.goto(process.env.RISO_URL || "http://localhost:4180");
     await page.locator(".print-engine canvas[data-ready=true]").waitFor();
-    await page.getByRole("button", { name: "Off register", exact: true }).click();
+    await page.getByRole("button", { name: "Night shift", exact: true }).click();
     await ready();
     await page.getByRole("button", { name: "Layers", exact: true }).click();
     await page.locator(".element-list button").first().click();

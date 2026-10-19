@@ -6,6 +6,7 @@ import { CaretDownIcon } from "@phosphor-icons/react/dist/csr/CaretDown";
 import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
 import clsx from "clsx";
 import { PANEL_EASE } from "@/lib/ease";
+import { ScrollArea } from "@/components/shared/scroll-area";
 
 // Block slider
 const PAD = 12;
@@ -29,10 +30,12 @@ export function ControlSection({
     children: ReactNode;
 }) {
     return (
-        <section className="border-b border-line py-5.25">
+        <section className="border-b border-border py-5.25">
             <div className="mb-3.5 flex items-center justify-between">
                 <h2 className="font-medium">{title}</h2>
-                {index && <span className="text-2xs text-faint tabular-nums">{index}</span>}
+                {index && (
+                    <span className="text-2xs text-muted-foreground tabular-nums">{index}</span>
+                )}
                 {actions}
             </div>
             {children}
@@ -54,7 +57,7 @@ export function TextInput(
 ) {
     return (
         <input
-            className="h-8.75 w-full min-w-0 rounded-lg border border-line bg-surface px-2 text-xl"
+            className="h-8.75 w-full min-w-0 rounded-lg border border-border bg-muted px-2 text-xl"
             {...props}
         />
     );
@@ -64,7 +67,7 @@ export function TextButton(props: React.ButtonHTMLAttributes<HTMLButtonElement>)
     return (
         <button
             type="button"
-            className="inline-flex items-center gap-1.5 py-1 text-xs text-muted hover:text-orange"
+            className="inline-flex items-center gap-1.5 py-1 text-xs text-muted-foreground hover:text-accent"
             {...props}
         />
     );
@@ -73,7 +76,7 @@ export function TextButton(props: React.ButtonHTMLAttributes<HTMLButtonElement>)
 export function Advanced({ label, children }: { label: string; children: ReactNode }) {
     return (
         <details className="group/advanced mt-4">
-            <summary className="py-0.75 text-xs text-muted group-open/advanced:text-orange">
+            <summary className="py-0.75 text-xs text-muted-foreground group-open/advanced:text-accent">
                 {label}
             </summary>
             {children}
@@ -130,8 +133,8 @@ export function IconButton({
         <button
             type="button"
             className={clsx(
-                "group/tip relative inline-grid size-8 shrink-0 place-items-center rounded-lg hover:bg-ink/5",
-                props["aria-pressed"] === true && "bg-blue/15 text-blue",
+                "group/tip relative inline-grid size-8 shrink-0 place-items-center rounded-lg hover:bg-foreground/5",
+                props["aria-pressed"] === true && "bg-accent/15 text-accent",
             )}
             aria-label={label}
             title={label}
@@ -140,7 +143,7 @@ export function IconButton({
             {children}
             <span
                 className={clsx(
-                    "pointer-events-none invisible absolute right-0 z-20 rounded-sm bg-ink px-2 py-1.25 text-xs whitespace-nowrap text-white opacity-0 transition-opacity duration-120 group-hover/tip:visible group-hover/tip:opacity-100 group-hover/tip:delay-350 group-focus-visible/tip:visible group-focus-visible/tip:opacity-100 group-focus-visible/tip:delay-350 max-phone:hidden",
+                    "pointer-events-none invisible absolute right-0 z-20 rounded-sm bg-foreground px-2 py-1.25 text-xs whitespace-nowrap text-background opacity-0 transition-opacity duration-120 group-hover/tip:visible group-hover/tip:opacity-100 group-hover/tip:delay-350 group-focus-visible/tip:visible group-focus-visible/tip:opacity-100 group-focus-visible/tip:delay-350 max-phone:hidden",
                     above ? "bottom-[calc(100%+7px)]" : "top-[calc(100%+7px)]",
                 )}
                 role="tooltip"
@@ -185,9 +188,9 @@ export function Slider({
     return (
         <div className="mt-4.25 grid gap-2 text-sm">
             <label htmlFor={id}>{label}</label>
-            <div className="group/slider relative h-10 overflow-hidden rounded-2xl bg-surface has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-blue">
+            <div className="group/slider relative h-10 overflow-hidden rounded-2xl bg-muted has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent">
                 <motion.span
-                    className="absolute top-0 left-0 h-full rounded-r-2xl bg-ink/20 transition-colors duration-150 group-hover/slider:bg-ink"
+                    className="absolute top-0 left-0 h-full rounded-r-2xl bg-foreground/10 transition-colors duration-150 group-hover/slider:bg-accent"
                     initial={false}
                     animate={{ width: at(fraction, PAD) }}
                     transition={SPRING}
@@ -199,10 +202,10 @@ export function Slider({
                             key={i}
                             className={clsx(
                                 "pointer-events-none absolute top-1/2 rounded-full transition-[height,margin,background-color] duration-150 ease-out",
-                                current ? "bg-transparent" : "bg-ink/20",
+                                current ? "bg-transparent" : "bg-foreground/20",
                                 !current &&
                                     i / count < fraction &&
-                                    "group-hover/slider:bg-white/50",
+                                    "group-hover/slider:bg-background/50",
                                 i === hovered ? "-mt-1.75 h-3.5" : "-mt-0.75 h-1.5",
                             )}
                             style={{ left: at(i / count, -tickWidth / 2), width: tickWidth }}
@@ -218,8 +221,8 @@ export function Slider({
                         className={clsx(
                             "text-lg font-semibold whitespace-nowrap tabular-nums transition-colors duration-150",
                             fraction >= slot / count - half
-                                ? "text-ink/40 group-hover/slider:text-white/80"
-                                : "text-ink/80",
+                                ? "text-foreground/40 group-hover/slider:text-background/80"
+                                : "text-foreground/80",
                         )}
                     >
                         {Math.round(value * 10) / 10}
@@ -228,7 +231,7 @@ export function Slider({
                 </output>
                 <motion.span
                     className={clsx(
-                        "pointer-events-none absolute top-1/2 -mt-2.5 h-5 rounded-full bg-ink/80 transition-[background-color,opacity] duration-150 group-hover/slider:bg-white/80",
+                        "pointer-events-none absolute top-1/2 -mt-2.5 h-5 rounded-full bg-foreground/80 transition-[background-color,opacity] duration-150 group-hover/slider:bg-background/80",
                         Math.abs(fraction - slot / count) < half && "opacity-0",
                     )}
                     initial={false}
@@ -295,7 +298,9 @@ export function Segments<T extends string | number | null>({
             ref={list}
             className={clsx(
                 "relative isolate grid grid-flow-col gap-1 rounded-2xl p-1",
-                onCanvas ? "auto-cols-auto bg-ink/5" : "auto-cols-fr bg-surface",
+                onCanvas
+                    ? "auto-cols-auto bg-foreground/5 max-phone:w-full max-phone:auto-cols-fr max-phone:gap-0.5"
+                    : "auto-cols-fr bg-muted",
             )}
             role="group"
             aria-label={label}
@@ -316,7 +321,7 @@ export function Segments<T extends string | number | null>({
                 </button>
             ))}
             <motion.span
-                className="absolute top-1 bottom-1 left-0 -z-1 rounded-xl bg-white shadow-pill"
+                className="absolute top-1 bottom-1 left-0 -z-1 rounded-xl bg-background shadow-pill"
                 initial={false}
                 animate={{ x: pill.x, width: pill.width, opacity: index < 0 ? 0 : 1 }}
                 transition={{ duration: 0.3, ease: PILL_EASE }}
@@ -341,7 +346,7 @@ export function Select<T extends string>({
         <SelectPrimitive.Root value={value} onValueChange={(v) => onChange(v as T)}>
             <SelectPrimitive.Trigger
                 className={clsx(
-                    "flex h-9 items-center justify-between gap-2 rounded-2xl bg-surface pr-3 pl-3.5 text-left whitespace-nowrap",
+                    "flex h-9 items-center justify-between gap-2 rounded-2xl bg-muted pr-3 pl-3.5 text-left whitespace-nowrap",
                     className,
                 )}
                 aria-label={label}
@@ -373,31 +378,33 @@ export function Select<T extends string>({
                     sideOffset={4}
                 >
                     <motion.div
-                        className="origin-(--radix-select-content-transform-origin) rounded-2xl bg-surface/90 p-1 shadow-pop backdrop-blur-md"
-                        initial={{ opacity: 0, scale: 0.95, y: -8 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        className="origin-(--radix-select-content-transform-origin) rounded-2xl bg-muted/90 p-1 backdrop-blur-md"
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        animate={{ opacity: 1, scale: 1 }}
                         transition={{ duration: 0.2, ease: PANEL_EASE }}
                     >
                         <SelectPrimitive.Viewport>
-                            {options.map((option) => (
-                                <SelectPrimitive.Item
-                                    key={option.value}
-                                    value={option.value}
-                                    className={clsx(
-                                        "relative flex h-7.5 cursor-pointer items-center rounded-xl pr-8 pl-2.5 whitespace-nowrap outline-none select-none transition-colors duration-150 not-first:mt-0.5",
-                                        option.value === value
-                                            ? "bg-ink/80 text-white"
-                                            : "hover:bg-ink/8 focus:bg-ink/8",
-                                    )}
-                                >
-                                    <SelectPrimitive.ItemText>
-                                        {option.label}
-                                    </SelectPrimitive.ItemText>
-                                    <SelectPrimitive.ItemIndicator className="absolute right-2.5 flex">
-                                        <CheckIcon size={14} />
-                                    </SelectPrimitive.ItemIndicator>
-                                </SelectPrimitive.Item>
-                            ))}
+                            <ScrollArea className="max-h-[min(16rem,calc(var(--radix-select-content-available-height)-0.5rem))]">
+                                {options.map((option) => (
+                                    <SelectPrimitive.Item
+                                        key={option.value}
+                                        value={option.value}
+                                        className={clsx(
+                                            "relative flex h-7.5 cursor-pointer items-center rounded-xl pr-8 pl-2.5 whitespace-nowrap outline-none select-none transition-colors duration-150 not-first:mt-0.5",
+                                            option.value === value
+                                                ? "bg-foreground/80 text-background"
+                                                : "hover:bg-foreground/8 focus:bg-foreground/8",
+                                        )}
+                                    >
+                                        <SelectPrimitive.ItemText>
+                                            {option.label}
+                                        </SelectPrimitive.ItemText>
+                                        <SelectPrimitive.ItemIndicator className="absolute right-2.5 flex">
+                                            <CheckIcon size={14} />
+                                        </SelectPrimitive.ItemIndicator>
+                                    </SelectPrimitive.Item>
+                                ))}
+                            </ScrollArea>
                         </SelectPrimitive.Viewport>
                     </motion.div>
                 </SelectPrimitive.Content>

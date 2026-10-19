@@ -6,7 +6,7 @@ import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
 import { UploadSimpleIcon } from "@phosphor-icons/react/dist/csr/UploadSimple";
 import clsx from "clsx";
 import { element, formNames, type Element, type Form, type Recipe } from "@/lib/studio";
-import { fontFamilies, loadRecipeFonts } from "@/lib/print-assets";
+import { loadRecipeFonts, typefaces } from "@/lib/print-assets";
 import {
     Advanced,
     ControlSection,
@@ -52,7 +52,7 @@ export default function ElementPanel({
         if (active.form !== "text") return { width: active.size, height: active.size };
         const context = document.createElement("canvas").getContext("2d");
         if (context)
-            context.font = `${active.weight} ${active.size}px ${fontFamilies[active.font] ?? `"${active.font}"`}`;
+            context.font = `${active.weight} ${active.size}px ${typefaces[active.font]?.family ?? `"${active.font}"`}`;
         return {
             width: context?.measureText(active.text).width ?? active.size,
             height: active.size * 1.05,
@@ -135,7 +135,7 @@ export default function ElementPanel({
                             key={e.id}
                             className={clsx(
                                 "flex min-h-8.75 items-center gap-2.25 rounded-lg px-2.25 text-left",
-                                selected === e.id && "bg-blue/10",
+                                selected === e.id && "bg-accent/10",
                             )}
                             aria-pressed={selected === e.id}
                             onClick={() => select(e.id)}
@@ -147,7 +147,9 @@ export default function ElementPanel({
                             <span className="truncate">
                                 {e.form === "text" ? e.text : formNames[e.form]}
                             </span>
-                            <small className="ml-auto text-2xs text-muted">{"ABCD"[e.ink]}</small>
+                            <small className="ml-auto text-2xs text-muted-foreground">
+                                {"ABCD"[e.ink]}
+                            </small>
                         </button>
                     ))}
                 </div>
@@ -223,9 +225,10 @@ export default function ElementPanel({
                                     className="w-full"
                                     value={active.font}
                                     options={[
-                                        { value: "outfit", label: "Outfit" },
-                                        { value: "serif", label: "Georgia" },
-                                        { value: "noto", label: "Noto Sans HK" },
+                                        ...Object.entries(typefaces).map(([value, { label }]) => ({
+                                            value,
+                                            label,
+                                        })),
                                         ...recipe.fonts.map((f) => ({
                                             value: f.id,
                                             label: f.name,
@@ -266,8 +269,9 @@ export default function ElementPanel({
                                 disabled={active.ink !== i && inkCount(i) >= 16}
                                 aria-pressed={active.ink === i}
                                 className={clsx(
-                                    "size-8 rounded-full text-xs text-white text-shadow-chip",
-                                    active.ink === i && "outline outline-offset-3 outline-ink",
+                                    "size-8 rounded-full text-xs text-background text-shadow-chip",
+                                    active.ink === i &&
+                                        "outline outline-offset-3 outline-foreground",
                                 )}
                                 style={{ background: c }}
                                 onClick={() => change({ ink: i })}

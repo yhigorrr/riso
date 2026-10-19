@@ -16,8 +16,10 @@ import {
     FLOWER,
     LEAF,
     SET_SQUARE,
+    PEBBLE,
+    LOOP,
 } from "@/lib/riso/shapes";
-import { backgroundUrl, fontFamilies } from "@/lib/print-assets";
+import { backgroundUrl, typefaces } from "@/lib/print-assets";
 import type { Element, Matrix, Recipe } from "@/lib/studio";
 
 const forms = {
@@ -28,6 +30,8 @@ const forms = {
     circle: CIRCLE,
     flower: FLOWER,
     leaf: LEAF,
+    pebble: PEBBLE,
+    loop: LOOP,
     square: SET_SQUARE,
 };
 const NUDGE: Partial<Record<string, [number, number]>> = {
@@ -48,6 +52,7 @@ function Stage({
     grid,
     view,
     printRef,
+    onPrint,
 }: {
     recipe: Recipe;
     canvasWidth: number;
@@ -59,6 +64,7 @@ function Stage({
     grid: boolean;
     view: number | null;
     printRef: React.RefObject<PrintHandle | null>;
+    onPrint: () => void;
 }) {
     const host = useRef<HTMLDivElement>(null);
     const [target, setTarget] = useState<HTMLElement | null>(null);
@@ -134,7 +140,7 @@ function Stage({
             display: "block",
             lineHeight: 1.05,
             fontWeight: element.weight,
-            fontFamily: fontFamilies[element.font] ?? `"${element.font}"`,
+            fontFamily: typefaces[element.font]?.family ?? `"${element.font}"`,
             fontSize: element.size * factor,
             width: element.form === "text" ? "max-content" : element.size * factor,
             height: element.form === "text" ? undefined : element.size * factor,
@@ -232,6 +238,7 @@ function Stage({
             />
             <Overprint
                 ref={printRef}
+                onPrint={onPrint}
                 className="print-engine absolute inset-0 overflow-hidden"
                 ink={
                     clean
@@ -272,7 +279,7 @@ function Stage({
                 <input
                     key={editing.id}
                     ref={textInput}
-                    className="canvas-text-input z-1 m-0 min-w-[1ch] cursor-text rounded-none border-0 p-0 outline outline-offset-2 outline-blue field-sizing-content"
+                    className="canvas-text-input z-1 m-0 min-w-[1ch] cursor-text rounded-none border-0 p-0 outline outline-offset-2 outline-accent field-sizing-content"
                     aria-label="Edit canvas text"
                     defaultValue={editing.text}
                     maxLength={64}

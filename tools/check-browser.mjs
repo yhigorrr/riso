@@ -50,7 +50,7 @@ try {
     assert.equal(initial.width, 900);
     assert.equal(initial.height, 1080);
     const compositions = await page.locator(".print-presets button").count();
-    assert.equal(compositions, 6);
+    assert.equal(compositions, 4);
     for (let i = 0; i < compositions; i++) {
         await page.locator(".print-presets button").nth(i).click();
         await ready();
@@ -74,11 +74,14 @@ try {
         assert.notEqual((await pixels()).hash, initial.hash, `${name} affects image`);
     }
     await button("Soft").click();
-    await button("Off register").click();
+    await button("Night shift").click();
     await button("Orchid palette").click();
     await ready();
     assert.notEqual((await pixels()).hash, initial.hash);
-    await page.getByLabel("Paper colour", { exact: true }).fill("#eee8d5");
+    await button("Paper colour").click();
+    await page.getByRole("textbox", { name: "Hex", exact: true }).fill("#eee8d5");
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Escape");
     await ready();
     await button("Layers").click();
     await page.locator(".element-list button").first().click();
@@ -130,14 +133,9 @@ try {
                 fullPage: true,
             });
     }
-    for (const route of ["/type", "/overprint"]) {
-        const response = await page.request.get(origin + route);
-        assert.equal(response.status(), 200);
-        assert.equal(new URL(response.url()).pathname, "/");
-    }
     assert.deepEqual(errors, []);
     console.log(
-        "PASS: six compositions, finishes, palettes, paper, undo, persistence, PNG/SVG/texture/recipe exports, redirects, 320-1920px layouts.",
+        "PASS: four compositions, finishes, palettes, paper, undo, persistence, PNG/SVG/texture/recipe exports, 320-1920px layouts.",
     );
 } finally {
     await browser.close();

@@ -1,14 +1,14 @@
 "use client";
 import dynamic from "next/dynamic";
-const Studio = dynamic(() => import("./studio"), {
-    ssr: false,
-    loading: () => (
-        <div
-            className="flex min-h-dvh flex-col items-center justify-center gap-3.75 text-display"
-            role="status"
-        >
-            riso<span className="text-sm text-muted">Preparing the press</span>
-        </div>
-    ),
-});
-export default Studio;
+import { useState } from "react";
+import Splash from "./splash";
+const Studio = dynamic(() => import("./studio"), { ssr: false });
+export default function StudioLoader() {
+    const [step, setStep] = useState(0);
+    return (
+        <>
+            <Studio onLoadStep={setStep} />
+            <Splash step={step} />
+        </>
+    );
+}

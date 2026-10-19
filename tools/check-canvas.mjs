@@ -249,16 +249,20 @@ try {
     assert.equal(await plate.getAttribute("style"), after);
 
     // Responsive zoom
-    for (const mobileWidth of [320, 390, 768]) {
-        await page.setViewportSize({ width: mobileWidth, height: 844 });
+    for (const width of [320, 390, 768, 1024]) {
+        await page.setViewportSize({ width, height: 844 });
         await ready();
-        await button("Zoom in").click();
+        if (width < 768) {
+            assert(!(await button("Zoom in").isVisible()), "zoom hidden on phone");
+        } else {
+            await button("Zoom in").click();
+            await button("Fit canvas").click();
+        }
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-        await button("Fit canvas").click();
     }
     assert.deepEqual(errors, []);
     console.log(
-        "PASS: stable zoom frame, Ctrl+wheel zoom, normal scrolling, text blur pixels and selection, history shortcuts and mobile zoom.",
+        "PASS: stable zoom frame, Ctrl+wheel zoom, normal scrolling, text blur pixels and selection, history shortcuts, phone layout and narrow zoom.",
     );
 } finally {
     await browser.close();

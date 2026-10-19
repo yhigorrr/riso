@@ -15,7 +15,7 @@ const InkBadge: Able<{ badge?: string; filter?: string }> = {
                 {
                     key: "badge",
                     className:
-                        "riso-transform-badge pointer-events-none absolute top-0 left-0 grid size-5 place-items-center rounded-full bg-orange text-sm leading-none font-semibold text-white",
+                        "riso-transform-badge pointer-events-none absolute top-0 left-0 grid size-5 place-items-center rounded-full bg-primary text-sm leading-none font-semibold text-primary-foreground",
                     "aria-hidden": true,
                     style: {
                         filter: `url(#${moveable.props.filter})`,

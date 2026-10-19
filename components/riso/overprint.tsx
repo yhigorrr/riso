@@ -184,6 +184,7 @@ export default function Overprint({
     overlaps = {},
     seed = SEED,
     ref,
+    onPrint,
     className = "",
     children,
 }: {
@@ -193,6 +194,7 @@ export default function Overprint({
     overlaps?: Record<number, string>;
     seed?: number;
     ref?: React.Ref<PrintHandle>;
+    onPrint?: () => void;
     className?: string;
     children: React.ReactNode;
 }) {
@@ -201,6 +203,7 @@ export default function Overprint({
     const [printed, setPrinted] = useState(false);
     const latest = useRef({
         ink,
+        onPrint,
         overlapModel,
         overlaps,
         seed,
@@ -396,6 +399,7 @@ export default function Overprint({
             gl.drawArrays(gl.TRIANGLES, 0, 3);
             canvas.dataset.ready = "true";
             setPrinted(true);
+            latest.current.onPrint?.();
         };
 
         // at most once a frame
@@ -459,7 +463,7 @@ export default function Overprint({
 
     // every render
     useEffect(() => {
-        latest.current = { ...latest.current, ink, overlapModel, overlaps, seed };
+        latest.current = { ...latest.current, ink, onPrint, overlapModel, overlaps, seed };
         latest.current.reprint();
     });
 

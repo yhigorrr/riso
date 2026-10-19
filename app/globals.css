@@ -12,11 +12,54 @@
     font-weight: 900;
     font-display: swap;
 }
+@font-face {
+    font-family: "Cooper Black";
+    src: url("/fonts/cooper-black.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mazius Display";
+    src: url("/fonts/mazius-display-italic.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Gotico Antiqua";
+    src: url("/fonts/gotico-antiqua.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+}
+@font-face {
+    font-family: "PicNic";
+    src: url("/fonts/picnic.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Noto Serif TC";
+    src: url("/fonts/noto-serif-tc.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Shijuef";
+    src: url("/fonts/shijuef.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+}
+@font-face {
+    font-family: Zarathustra;
+    src: url("/fonts/zarathustra.woff2") format("woff2");
+    font-weight: 400;
+    font-display: block;
+}
 
 @theme {
     /* Type */
     --font-*: initial;
     --font-sans: Outfit, sans-serif;
+    --font-wordmark: Zarathustra, serif;
     --text-*: initial;
     --text-2xs: 0.625rem; /* 10px, labels and counters */
     --text-xs: 0.6875rem; /* 11px, meta, status, tooltips */
@@ -25,28 +68,10 @@
     --text-lg: 0.875rem; /* 14px, slider readout */
     --text-xl: 1.25rem; /* 20px, number fields */
     --text-wordmark: 2.4375rem; /* 39px */
-    --text-display: 3rem; /* 48px, loader */
-    --font-weight-*: initial;
-    --font-weight-normal: 400;
-    --font-weight-medium: 500;
-    --font-weight-semibold: 600;
-    --font-weight-wordmark: 650;
-
-    /* Colour */
-    --color-*: initial;
-    --color-white: #fff;
-    --color-ink: #1a1a1a;
-    --color-muted: #717171;
-    --color-faint: #999;
-    --color-line: #dfdfdf;
-    --color-surface: #f0f0f0;
-    --color-canvas: #eeeeec;
-    --color-blue: #1860fc;
-    --color-orange: #ff6c2d;
-    --color-lime: #c3e600;
+    --text-display: 6rem; /* 96px, loader */
 
     /* Shadows */
-    --shadow-*: initial;
+    /* --shadow-*: initial; */
     --shadow-pill: 0 1px 3px #00000011;
     --shadow-artboard: 0 2px 12px #0000000d;
     --shadow-pop: 0 4px 16px #0000001a;
@@ -55,9 +80,50 @@
 
     /* Breakpoints */
     --breakpoint-*: initial;
-    --breakpoint-phone: 680px;
-    --breakpoint-tablet: 850px;
+    --breakpoint-phone: 768px;
+    --breakpoint-desktop: 1100px;
     --breakpoint-wide: 1500px;
+}
+
+:root {
+    /* Palette */
+    --white: #fff;
+    --ink: #1a1a1a;
+    --pale-grey: #f0f0f0;
+    --light-grey: #dfdfdf;
+    --grey: #717171;
+
+    --light-blue: rgb(219, 239, 244);
+    --blue: rgb(102, 208, 237);
+    --ultra-blue: #1309d9;
+    --dark-blue: #14114b;
+
+    /* Roles */
+    --background: var(--white);
+    --foreground: var(--ink);
+    --muted: var(--pale-grey);
+    --muted-foreground: var(--grey);
+    --border: var(--light-grey);
+    --primary: var(--blue);
+    --primary-foreground: var(--dark-blue);
+    --secondary: var(--light-blue);
+    --secondary-foreground: var(--dark-blue);
+    --accent: var(--ultra-blue);
+}
+
+@theme inline {
+    /* Colour */
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-border: var(--border);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--white);
 }
 
 /* Range thumbs need a vendor pseudo-element each; one rule per engine so neither invalidates the other. */
@@ -72,8 +138,8 @@
 
 @utility crosshair {
     background:
-        linear-gradient(90deg, transparent 5px, var(--color-blue) 5px 7px, transparent 7px),
-        linear-gradient(transparent 5px, var(--color-blue) 5px 7px, transparent 7px);
+        linear-gradient(90deg, transparent 5px, var(--color-accent) 5px 7px, transparent 7px),
+        linear-gradient(transparent 5px, var(--color-accent) 5px 7px, transparent 7px);
 }
 
 @utility print-grid {
@@ -92,8 +158,8 @@
     }
     body {
         font-size: var(--text-base);
-        color: var(--color-ink);
-        background: var(--color-white);
+        color: var(--color-foreground);
+        background: var(--color-background);
         font-synthesis: none;
     }
     button,
@@ -119,22 +185,8 @@
         -webkit-tap-highlight-color: transparent;
     }
     :focus-visible {
-        outline: 2px solid var(--color-blue);
+        outline: 2px solid var(--color-accent);
         outline-offset: 3px;
-    }
-    input[type="color"] {
-        width: 22px;
-        height: 22px;
-        flex-shrink: 0;
-        padding: 0;
-        cursor: pointer;
-    }
-    input[type="color"]::-webkit-color-swatch-wrapper {
-        padding: 0;
-    }
-    input[type="color"]::-webkit-color-swatch {
-        border: 1px solid #00000022;
-        border-radius: 50%;
     }
     @media (prefers-reduced-motion: reduce) {
         *,
@@ -148,13 +200,13 @@
 
 /* Transform frame (Moveable renders these) */
 .moveable-control-box.riso-box {
-    --moveable-color: var(--color-blue);
+    --moveable-color: var(--color-accent);
     mix-blend-mode: multiply;
     opacity: 0.8;
 }
 .riso-box.riso-box .moveable-line.moveable-direction {
     height: 12px;
-    background: linear-gradient(transparent 5px, var(--color-blue) 5px 7px, transparent 7px);
+    background: linear-gradient(transparent 5px, var(--color-accent) 5px 7px, transparent 7px);
     mask: linear-gradient(
         90deg,
         transparent 8px,
@@ -168,7 +220,8 @@
     margin: -8px 0 0 -8px;
     border: 0;
     border-radius: 0;
-    background: linear-gradient(var(--color-blue), var(--color-blue)) center / 10px 10px no-repeat;
+    background: linear-gradient(var(--color-accent), var(--color-accent)) center / 10px 10px
+        no-repeat;
     mask: radial-gradient(circle, transparent 2px, #000 2.5px);
 }
 .riso-box.riso-box.riso-box .moveable-around-control {

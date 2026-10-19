@@ -22,6 +22,30 @@ export const SAWBLADE =
     }).join("")}Z` + circle(7);
 
 export const RING = circle(50) + circle(85 / 3.1);
+
+// Hand-cut rounds: a few slow wobbles on the radius
+const blob = (r: (a: number) => number, cx = 50, cy = 50) =>
+    Array.from({ length: 180 }, (_, i) => {
+        const a = (i / 180) * Math.PI * 2;
+        return `${i ? "L" : "M"}${f(cx + r(a) * Math.cos(a))} ${f(cy + r(a) * Math.sin(a))}`;
+    }).join("") + "Z";
+export const PEBBLE = blob(
+    (a) =>
+        46.5 +
+        1.5 * Math.sin(2 * a + 0.6) +
+        1.1 * Math.sin(3 * a + 2.1) +
+        0.6 * Math.sin(5 * a + 0.4) +
+        0.3 * Math.sin(17 * a + 1),
+);
+export const LOOP =
+    blob(
+        (a) =>
+            46.5 +
+            1.3 * Math.sin(2 * a + 1.3) +
+            Math.sin(3 * a + 0.2) +
+            0.5 * Math.sin(6 * a + 2) +
+            0.3 * Math.sin(19 * a),
+    ) + blob((a) => 26 + 1.4 * Math.sin(2 * a + 2.4) + 0.9 * Math.sin(3 * a + 1.1), 56, 45);
 export const SET_SQUARE = "M1 1V99H99ZM14 33V86H67Z";
 export const BLOCK = "M0 0H100V100H0Z";
 export const CIRCLE = circle(50);

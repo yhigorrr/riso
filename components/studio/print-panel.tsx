@@ -2,6 +2,7 @@
 import { ShuffleIcon } from "@phosphor-icons/react/dist/csr/Shuffle";
 import { textures, type Recipe } from "@/lib/studio";
 import { Advanced, ControlSection, Field, Segments, Select, Slider } from "./controls";
+import { ColorPicker } from "./color-picker";
 import type { UpdateRecipe } from "@/lib/use-recipe";
 
 export default function PrintPanel({ recipe, update }: { recipe: Recipe; update: UpdateRecipe }) {
@@ -13,15 +14,14 @@ export default function PrintPanel({ recipe, update }: { recipe: Recipe; update:
         null;
     return (
         <ControlSection title="Impression" index="03">
-            <label className="mb-3.5 flex items-center justify-between text-sm">
+            <div className="mb-3.5 flex items-center justify-between text-sm">
                 Paper
-                <input
-                    type="color"
-                    aria-label="Paper colour"
+                <ColorPicker
+                    label="Paper colour"
                     value={recipe.paper}
-                    onChange={(e) => update((r) => ({ ...r, paper: e.target.value }))}
+                    onChange={(paper) => update((r) => ({ ...r, paper }))}
                 />
-            </label>
+            </div>
             <Segments
                 label="Print finish"
                 value={finish}
@@ -106,7 +106,7 @@ export default function PrintPanel({ recipe, update }: { recipe: Recipe; update:
                 </Field>
             </Advanced>
             <button
-                className="mt-4.5 flex h-9.25 w-full items-center justify-center gap-2.5 rounded-lg bg-lime/30 text-sm"
+                className="mt-4.5 flex h-9.25 w-full items-center justify-center gap-2.5 rounded-lg bg-muted text-sm text-secondary-foreground"
                 onClick={() => update((r) => ({ ...r, seed: (r.seed % 99999) + 1 }))}
             >
                 <ShuffleIcon size={18} />

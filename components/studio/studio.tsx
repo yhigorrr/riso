@@ -15,6 +15,7 @@ import {
     motion,
     useMotionValue,
     useMotionValueEvent,
+    useDragControls,
     useReducedMotion,
 } from "motion/react";
 import Link from "next/link";
@@ -29,6 +30,7 @@ import { MinusIcon } from "@phosphor-icons/react/dist/csr/Minus";
 import { PlusIcon } from "@phosphor-icons/react/dist/csr/Plus";
 import type { PrintHandle } from "@/components/riso/overprint";
 import Stage from "./stage";
+import Wordmark from "./wordmark";
 import CompositionPanel from "./composition-panel";
 import InkPanel from "./ink-panel";
 import PrintPanel from "./print-panel";
@@ -40,14 +42,14 @@ import { PANEL_EASE } from "@/lib/ease";
 import { backgroundUrl, loadRecipeFonts } from "@/lib/print-assets";
 import { asDataURL, download } from "@/lib/download";
 
-const MOBILE = "(width < 680px)";
+const MOBILE = "(width < 768px)";
 const TAB_SWAP = {
     enter: (direction: number) => ({ opacity: 0, x: direction * 16 }),
     center: { opacity: 1, x: 0 },
     exit: (direction: number) => ({ opacity: 0, x: direction * -16 }),
 };
 
-export default function Studio() {
+export default function Studio({ onLoadStep }: { onLoadStep: (step: number) => void }) {
     const { recipe, update, undo, redo, canUndo, canRedo, saveError } = useRecipe();
     const [selected, setSelected] = useState<string | null>(null);
     const [clean, setClean] = useState(false);
@@ -58,6 +60,15 @@ export default function Studio() {
     const [format, setFormat] = useState("PNG");
     const [exporting, setExporting] = useState(false);
     const [drawerOpen, setDrawerOpen] = useState(false);
+    const drawerDrag = useDragControls();
+    useEffect(() => {
+        if (!drawerOpen) return;
+        const close = (event: KeyboardEvent) => {
+            if (event.key === "Escape") setDrawerOpen(false);
+        };
+        window.addEventListener("keydown", close);
+        return () => window.removeEventListener("keydown", close);
+    }, [drawerOpen]);
     const mobile = useSyncExternalStore(
         onMobileChange,
         () => matchMedia(MOBILE).matches,
@@ -212,6 +223,26 @@ export default function Studio() {
     }, [undo, redo]);
     const print = useRef<PrintHandle>(null);
     const input = useRef<HTMLInputElement>(null);
+    // Load sequence
+    const [fontsReady, setFontsReady] = useState(false);
+    const [printed, setPrinted] = useState(false);
+    const settled = useRef(false);
+    // only a print made after fonts and images count
+    const onPrint = useCallback(() => {
+        if (settled.current) setPrinted(true);
+    }, []);
+    useEffect(() => {
+        if (!fontsReady) return;
+        void Promise.all([...document.images].map((img) => img.decode().catch(() => {}))).then(
+            () => {
+                settled.current = true;
+                print.current?.reprint();
+            },
+        );
+    }, [fontsReady]);
+    useEffect(() => {
+        onLoadStep(!fontsReady ? 1 : !printed ? 2 : 3);
+    }, [fontsReady, printed, onLoadStep]);
     useEffect(() => {
         let cancelled = false;
         void loadRecipeFonts(recipe)
@@ -220,6 +251,10 @@ export default function Studio() {
             })
             .catch(() => {
                 if (!cancelled) setStatus("A saved font could not be loaded.");
+            })
+            .then(() => document.fonts.ready)
+            .then(() => {
+                if (!cancelled) setFontsReady(true);
             });
         return () => {
             cancelled = true;
@@ -307,9 +342,50 @@ export default function Studio() {
         }
     }
     const direction = tab === "Layers" ? 1 : -1;
+    const tools = (above: boolean) => (
+        <>
+            <IconButton
+                above={above}
+                label="Undo"
+                title="Undo (Ctrl+Z)"
+                aria-keyshortcuts="Control+z Meta+z"
+                onClick={undo}
+                disabled={!canUndo}
+            >
+                <ArrowCounterClockwiseIcon size={18} />
+            </IconButton>
+            <IconButton
+                above={above}
+                label="Redo"
+                title="Redo (Ctrl+Y)"
+                aria-keyshortcuts="Control+y Meta+y Control+Shift+z Meta+Shift+z"
+                onClick={redo}
+                disabled={!canRedo}
+            >
+                <ArrowClockwiseIcon size={18} />
+            </IconButton>
+            <span className="mx-2 h-4.5 w-px bg-border" />
+            <IconButton
+                above={above}
+                label="Show grid"
+                aria-pressed={grid}
+                onClick={() => setGrid(!grid)}
+            >
+                <GridFourIcon size={18} />
+            </IconButton>
+            <IconButton
+                above={above}
+                label="Compare clean"
+                aria-pressed={clean}
+                onClick={() => setClean(!clean)}
+            >
+                <EyeIcon size={18} />
+            </IconButton>
+        </>
+    );
     const controls = (
         <>
-            <div className="sticky top-0 z-2 -mx-(--inspector-pad) bg-white px-(--inspector-pad) pt-5.5 pb-2">
+            <div className="sticky top-0 z-2 -mx-(--inspector-pad) bg-background px-(--inspector-pad) pt-5.5 pb-2 max-phone:pt-1.5">
                 <Segments
                     label="Editor panel"
                     value={tab}
@@ -333,13 +409,13 @@ export default function Studio() {
                             <CompositionPanel
                                 title={recipe.title}
                                 onChange={(name) => {
-                                    update((r) => ({ ...makeRecipe(name), paper: r.paper }));
+                                    update(makeRecipe(name));
                                     resetView();
                                 }}
                             />
                             <InkPanel recipe={recipe} update={update} />
                             <PrintPanel recipe={recipe} update={update} />
-                            <div className="mt-4.25 flex gap-3.75 max-phone:justify-between">
+                            <div className="mt-4.25 flex gap-3.75 max-phone:hidden">
                                 <IconButton
                                     label="Copy recipe"
                                     onClick={async () => {
@@ -375,10 +451,13 @@ export default function Studio() {
                             status={setStatus}
                         />
                     )}
-                    <p className="mt-2 min-h-4.25 text-xs text-muted wrap-anywhere" role="status">
+                    <p
+                        className="mt-2 min-h-4.25 text-xs text-muted-foreground wrap-anywhere"
+                        role="status"
+                    >
                         {saveError || status}
                     </p>
-                    <div className="mt-auto flex gap-2 border-t border-line pt-3.5 pb-4.5 max-phone:pb-16">
+                    <div className="mt-auto flex gap-2 border-t border-border pt-3.5 pb-4.5 max-phone:hidden">
                         <Select
                             label="Export format"
                             value={format}
@@ -386,12 +465,12 @@ export default function Studio() {
                             onChange={setFormat}
                         />
                         <button
-                            className="inline-flex min-h-9 flex-1 items-center justify-center gap-2 rounded-lg bg-orange px-3.5 text-white hover:brightness-95"
+                            className="inline-flex min-h-9 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-3.5 text-primary-foreground hover:bg-accent hover:text-accent-foreground font-bold transition-colors duration-100"
                             aria-label={`Export ${format}`}
                             disabled={exporting}
                             onClick={() => void exportPrint()}
                         >
-                            <DownloadSimpleIcon size={17} />
+                            <DownloadSimpleIcon size={18} weight="bold" />
                             <span>{exporting ? "Printing" : "Export"}</span>
                         </button>
                     </div>
@@ -402,66 +481,37 @@ export default function Studio() {
     return (
         <MotionConfig reducedMotion="user">
             <div>
-                <main className="grid h-dvh grid-cols-[minmax(0,1fr)_var(--inspector-w)] [--inspector-w:320px] wide:[--inspector-w:350px] max-tablet:[--inspector-w:285px] max-phone:block max-phone:p-2 max-phone:[--inspector-w:0px]">
+                <main className="grid h-dvh grid-cols-[minmax(0,1fr)_var(--inspector-w)] [--inspector-w:320px] wide:[--inspector-w:350px] max-phone:block max-phone:p-2 max-phone:[--inspector-w:0px]">
                     <section
                         data-stage
-                        className="relative my-2 ml-2 flex min-h-0 min-w-0 flex-col rounded-3xl bg-canvas in-data-[layout=tile]:m-0 in-data-[layout=tile]:rounded-none in-data-[layout=dialog]:right-(--inspector-w)! duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] in-data-embed:transition-[right,margin,border-radius] max-phone:m-0 max-phone:h-[calc(100dvh-16px)]"
+                        className="relative m-2 mr-0 flex min-h-0 min-w-0 flex-col rounded-3xl bg-muted in-data-[layout=tile]:m-0 in-data-[layout=tile]:rounded-none in-data-[layout=dialog]:right-(--inspector-w)! duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] in-data-embed:transition-[right,margin,border-radius] max-phone:m-0 max-phone:h-[calc(100dvh-16px)] select-none"
                         aria-label="Artwork"
+                        onPointerDown={(event) => {
+                            const hit = event.target as HTMLElement;
+                            if (!hit.closest(".artboard, button, a, input, select, label"))
+                                select(null);
+                        }}
                     >
                         <header
                             data-chrome
-                            className="pointer-events-none absolute top-5.5 left-7 z-1 flex items-baseline gap-3.5 *:pointer-events-auto max-tablet:left-4.5 max-phone:top-4 max-phone:left-3.5"
+                            className="pointer-events-none absolute inset-x-6 top-2 z-1 grid grid-cols-[1fr_auto_1fr] items-baseline *:pointer-events-auto max-phone:top-4 max-phone:inset-x-3.5"
                         >
                             <Link
-                                className="inline-flex items-baseline text-wordmark leading-none font-wordmark max-phone:text-[2.0625rem]"
+                                className="justify-self-start text-wordmark max-phone:text-[2.0625rem]"
                                 href="/"
                                 aria-label="Riso home"
                             >
-                                riso
-                                <span className="ml-0.75 size-2 rounded-full bg-orange" />
+                                <Wordmark />
                             </Link>
-                            <span className="text-muted">{recipe.title}</span>
                         </header>
                         <div
                             data-chrome
-                            className="absolute top-6 right-6 z-1 flex items-center gap-0.75 max-tablet:right-3.5 max-phone:top-4.5 max-phone:right-2.5"
+                            className="absolute top-4 right-4 z-1 hidden items-center gap-0.75 max-desktop:flex max-phone:top-4.5 max-phone:right-2.5"
                         >
-                            <IconButton
-                                label="Undo"
-                                title="Undo (Ctrl+Z)"
-                                aria-keyshortcuts="Control+z Meta+z"
-                                onClick={undo}
-                                disabled={!canUndo}
-                            >
-                                <ArrowCounterClockwiseIcon size={18} />
-                            </IconButton>
-                            <IconButton
-                                label="Redo"
-                                title="Redo (Ctrl+Y)"
-                                aria-keyshortcuts="Control+y Meta+y Control+Shift+z Meta+Shift+z"
-                                onClick={redo}
-                                disabled={!canRedo}
-                            >
-                                <ArrowClockwiseIcon size={18} />
-                            </IconButton>
-                            <span className="mx-2 h-4.5 w-px bg-line" />
-                            <IconButton
-                                label="Show grid"
-                                aria-pressed={grid}
-                                onClick={() => setGrid(!grid)}
-                            >
-                                <GridFourIcon size={18} />
-                            </IconButton>
-                            <IconButton
-                                label="Compare clean"
-                                aria-pressed={clean}
-                                onClick={() => setClean(!clean)}
-                            >
-                                <EyeIcon size={18} />
-                            </IconButton>
+                            {tools(false)}
                         </div>
                         <div
-                            className="canvas-well block min-h-0 flex-1 overflow-auto overscroll-contain px-6 py-19 [overflow-anchor:none] max-tablet:px-4.5 max-tablet:py-18 max-phone:px-5 max-phone:py-16"
+                            className="canvas-well block min-h-0 flex-1 overflow-auto overscroll-contain px-6 py-16 [overflow-anchor:none] max-phone:px-4 max-phone:py-8"
                             ref={well}
                         >
                             <div className="grid min-h-full w-max min-w-full place-items-center">
@@ -478,6 +528,7 @@ export default function Studio() {
                                             grid={grid}
                                             view={view}
                                             printRef={print}
+                                            onPrint={onPrint}
                                         />
                                     </div>
                                 </div>
@@ -485,36 +536,42 @@ export default function Studio() {
                         </div>
                         <footer
                             data-chrome
-                            className="pointer-events-none absolute inset-x-6 bottom-4.5 z-1 flex items-center justify-between gap-3 *:pointer-events-auto max-tablet:inset-x-3.5 max-phone:bottom-3.5 max-phone:z-3 max-phone:gap-1.5"
+                            className="pointer-events-none absolute inset-x-6 bottom-4.5 z-1 flex items-center gap-0.75 *:pointer-events-auto max-phone:inset-x-3.5 max-phone:bottom-3.5 max-phone:gap-1.5"
                         >
-                            <Segments
-                                label="Ink preview"
-                                onCanvas
-                                value={view}
-                                options={[
-                                    null,
-                                    ...[...new Set(recipe.elements.map((e) => e.ink))].sort(),
-                                ]}
-                                onChange={setView}
-                                render={(i) =>
-                                    i === null ? (
-                                        "All inks"
-                                    ) : (
-                                        <>
-                                            <i
-                                                className="size-2 rounded-full"
-                                                style={{ background: recipe.inks[i] }}
-                                            />
-                                            {"ABCD"[i]}
-                                        </>
-                                    )
-                                }
-                                optionLabel={(i) =>
-                                    i === null ? undefined : `Preview ink ${"ABCD"[i]}`
-                                }
-                            />
+                            <div className="mr-auto max-phone:min-w-0 max-phone:flex-1">
+                                <Segments
+                                    label="Ink preview"
+                                    onCanvas
+                                    value={view}
+                                    options={[
+                                        null,
+                                        ...[...new Set(recipe.elements.map((e) => e.ink))].sort(),
+                                    ]}
+                                    onChange={setView}
+                                    render={(i) =>
+                                        i === null ? (
+                                            mobile ? (
+                                                "All"
+                                            ) : (
+                                                "All inks"
+                                            )
+                                        ) : (
+                                            <>
+                                                <i
+                                                    className="h-4 w-3 shrink-0 rounded-sm"
+                                                    style={{ background: recipe.inks[i] }}
+                                                />
+                                                {"ABCD"[i]}
+                                            </>
+                                        )
+                                    }
+                                    optionLabel={(i) =>
+                                        i === null ? "All inks" : `Preview ink ${"ABCD"[i]}`
+                                    }
+                                />
+                            </div>
                             <div
-                                className="flex items-center rounded-lg bg-canvas"
+                                className="flex items-center rounded-lg desktop:absolute desktop:top-1/2 desktop:left-1/2 desktop:-translate-1/2 max-phone:hidden"
                                 role="group"
                                 aria-label="Canvas zoom"
                             >
@@ -527,7 +584,7 @@ export default function Studio() {
                                     <MinusIcon size={16} />
                                 </IconButton>
                                 <button
-                                    className="h-8 min-w-12 px-1 text-2xs tabular-nums"
+                                    className="h-8 min-w-12 px-1 text-2xs tabular-nums max-phone:min-w-9 max-phone:px-0"
                                     title="Fit canvas (Ctrl+scroll to zoom)"
                                     aria-label="Fit canvas"
                                     onClick={() => {
@@ -545,6 +602,9 @@ export default function Studio() {
                                 >
                                     <PlusIcon size={16} />
                                 </IconButton>
+                            </div>
+                            <div className="flex items-center gap-0.75 max-desktop:hidden">
+                                {tools(true)}
                             </div>
                             {mobile && (
                                 <IconButton
@@ -567,22 +627,50 @@ export default function Studio() {
                     {mobile ? (
                         <AnimatePresence>
                             {drawerOpen && (
+                                <button
+                                    key="scrim"
+                                    type="button"
+                                    aria-label="Close controls"
+                                    className="fixed inset-0 z-2 cursor-default active:transform-none"
+                                    onClick={() => setDrawerOpen(false)}
+                                />
+                            )}
+                            {drawerOpen && (
                                 <motion.aside
+                                    key="drawer"
                                     id="controls-drawer"
-                                    className="fixed inset-x-0 bottom-0 z-2 flex max-h-[50dvh] flex-col overflow-x-hidden overflow-y-auto rounded-t-3xl bg-white px-(--inspector-pad) shadow-drawer [--inspector-pad:16px]"
+                                    className="fixed inset-x-0 bottom-0 z-2 flex max-h-[50dvh] flex-col rounded-t-3xl bg-background shadow-drawer [--inspector-pad:16px]"
                                     aria-label="Print controls"
                                     initial={{ y: "100%" }}
                                     animate={{ y: 0 }}
                                     exit={{ y: "100%" }}
                                     transition={{ duration: 0.4, ease: PANEL_EASE }}
+                                    drag="y"
+                                    dragListener={false}
+                                    dragControls={drawerDrag}
+                                    dragConstraints={{ top: 0, bottom: 0 }}
+                                    dragElastic={{ top: 0, bottom: 1 }}
+                                    onDragEnd={(_, info) => {
+                                        if (info.offset.y > 80 || info.velocity.y > 500)
+                                            setDrawerOpen(false);
+                                    }}
                                 >
-                                    {controls}
+                                    {/* drag handle */}
+                                    <div
+                                        className="flex shrink-0 cursor-grab touch-none justify-center pt-2.5 pb-1"
+                                        onPointerDown={(event) => drawerDrag.start(event)}
+                                    >
+                                        <span className="h-1 w-9 rounded-full bg-border" />
+                                    </div>
+                                    <div className="flex min-h-0 flex-col overflow-x-hidden overflow-y-auto px-(--inspector-pad)">
+                                        {controls}
+                                    </div>
                                 </motion.aside>
                             )}
                         </AnimatePresence>
                     ) : (
                         <aside
-                            className="col-start-2 flex flex-col overflow-x-hidden overflow-y-auto px-(--inspector-pad) [--inspector-pad:22px] wide:[--inspector-pad:27px] max-tablet:[--inspector-pad:17px]"
+                            className="col-start-2 flex flex-col overflow-x-hidden overflow-y-auto px-(--inspector-pad) [--inspector-pad:22px] wide:[--inspector-pad:27px]"
                             aria-label="Print controls"
                         >
                             {controls}

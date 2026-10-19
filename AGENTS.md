@@ -4,11 +4,11 @@ Use pnpm. This is an independent Next.js app, not the spike or the YGB site.
 
 Read the relevant Next.js documentation under `node_modules/next/dist/docs` before changing framework behavior. Use webpack for dev and build, matching YGB's CSS HMR setup.
 
-Keep reusable rendering in `components/riso` and `lib/riso`, studio state and validation in `lib/studio.ts`, and UI in `components/studio`. This is one editor and one print engine. The old Type and Overprint URLs redirect to it; preserve legacy recipe readers, not separate study pages.
+Keep reusable rendering in `components/riso` and `lib/riso`, studio state and validation in `lib/studio.ts`, and UI in `components/studio`. This is one editor and one print engine. Preserve legacy recipe readers, not separate study pages.
 
 Ink slots A-D are stable, even when hidden or assigned identical colours. Overlap bitmasks use those slots. Print coordinates and exports are fixed at 900 x 1080. Enforce the 48-element total and 16-element-per-ink limits. Keep DOM transforms, serialized transforms and canvas rasterization consistent. Do not send fonts or artwork to a server.
 
-UI uses Outfit throughout, white/grey surfaces and YGB blue/orange/lime accents. Colours, type sizes, weights and shadows are tokens in the `app/globals.css` `@theme`; components style themselves with Tailwind classes. Detailed controls use progressive disclosure. Maintain keyboard labels and responsive layouts.
+UI uses Outfit throughout and white/grey surfaces. Orange is `primary` (the main action and brand), lime is `secondary` (secondary actions) and blue is `accent` (selected states, focus and the transform frame). Colours, type sizes, weights and shadows are tokens in the `app/globals.css` `@theme`; components style themselves with Tailwind classes. Detailed controls use progressive disclosure. Maintain keyboard labels and responsive layouts.
 
 Verify with `pnpm test`, `pnpm lint`, and `pnpm build`. Use `tools/check-browser.mjs` for rendering, export, interaction, persistence and mobile checks. Do not commit `.verification` or build output.
 

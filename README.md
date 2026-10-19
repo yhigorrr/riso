@@ -13,7 +13,7 @@ For production: `pnpm build`, then `pnpm start`. This pass is local only; nothin
 
 ## One editor
 
-The six starting compositions, text, shapes, inks and finishes all use the same recipe model, controls and WebGL2 renderer. `/type` and `/overprint` redirect to `/`. There are no separate development-study interfaces.
+The six starting compositions, text, shapes, inks and finishes all use the same recipe model, controls and WebGL2 renderer. There are no separate development-study interfaces.
 
 - Colour play, Off register, Blue note, Colour atlas, Night shift and Font play.
 - Four stable ink slots with Multiply mixing and per-element coverage.
@@ -40,7 +40,7 @@ pnpm lint
 pnpm build
 ```
 
-Start the dev server on port 4180, then `pnpm test:browser` (or set `RISO_URL`). Install Chromium with `pnpm exec playwright install chromium` if needed. Tests cover all compositions, controls, exports, persistence, editing, redirects and 320-1920px layouts. Screenshots and exports go to ignored `.verification/`.
+Start the dev server on port 4180, then `pnpm test:browser` (or set `RISO_URL`). Install Chromium with `pnpm exec playwright install chromium` if needed. Tests cover all compositions, controls, exports, persistence, editing and 320-1920px layouts. Screenshots and exports go to ignored `.verification/`.
 
 `node tools/generate-previews.mjs` regenerates the composition thumbnails using the actual shared renderer. Run it after changing default artwork or textures.
 

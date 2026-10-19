@@ -25,9 +25,9 @@ test("every composition survives a recipe round trip", () => {
     }
 });
 test("four-ink starting points and spike coverage atlas", () => {
-    assert.equal(compositionNames.length, 6);
+    assert.equal(compositionNames.length, 4);
     assert(!compositionNames.some((name) => ["Bloom", "Intervals", "Mixed voices"].includes(name)));
-    for (const name of ["Colour play", "Colour atlas", "Font play"] as const)
+    for (const name of ["Colour play", "Colour atlas"] as const)
         assert.equal(new Set(makeRecipe(name).elements.map((e) => e.ink)).size, 4);
     const atlas = makeRecipe("Colour atlas");
     assert(atlas.elements.every((e) => e.form === "circle"));

@@ -14,9 +14,9 @@ const ready = async () => {
 try {
     await page.goto(process.env.RISO_URL || "http://localhost:4180");
     await page.locator(".print-engine canvas[data-ready=true]").waitFor();
-    await page.getByRole("button", { name: "Off register", exact: true }).click();
+    await page.getByRole("button", { name: "Night shift", exact: true }).click();
     await ready();
-    const plate = page.locator("[data-element=heading]");
+    const plate = page.locator("[data-element=title]");
     const before = await plate.getAttribute("style");
     const point = await plate.evaluate((el) => {
         const p = new DOMPoint(el.offsetWidth * 0.5, el.offsetHeight * 0.35).matrixTransform(
@@ -63,16 +63,16 @@ try {
     await ready();
     assert.notEqual(await plate.getAttribute("style"), after, "corner handle scales artwork");
     await page.getByRole("button", { name: "Duplicate element", exact: true }).click();
-    assert.equal(await page.locator(".element-list button").count(), 10);
+    assert.equal(await page.locator(".element-list button").count(), 8);
     await page.getByRole("button", { name: "Delete element", exact: true }).click();
-    assert.equal(await page.locator(".element-list button").count(), 9);
+    assert.equal(await page.locator(".element-list button").count(), 7);
     await page.getByRole("button", { name: "Print", exact: true }).click();
     await page.getByRole("button", { name: "Colour play", exact: true }).click();
     await ready();
     assert.equal(await page.locator("[data-shape]").count(), 6);
-    await page.getByRole("button", { name: "Blue note", exact: true }).click();
+    await page.getByRole("button", { name: "Font play", exact: true }).click();
     await ready();
-    assert.equal(await page.locator("[data-element=numeral]").textContent(), "壹");
+    assert.equal(await page.locator("[data-element=word-a]").textContent(), "FORM");
     await page.locator('input[type=file][accept=".json"]').setInputFiles({
         name: "bad.json",
         mimeType: "application/json",
@@ -80,15 +80,19 @@ try {
     });
     await page.getByRole("status").filter({ hasText: "Choose a riso recipe." }).waitFor();
     assert.equal(
-        await page.locator("[data-element=numeral]").textContent(),
-        "壹",
+        await page.locator("[data-element=word-a]").textContent(),
+        "FORM",
         "bad import leaves artwork untouched",
     );
     await page
         .locator('input[type=file][accept=".json"]')
         .setInputFiles(".verification/recipe.json");
     await ready();
-    assert.equal(await plate.textContent(), "RISO", "valid import restores text");
+    assert.equal(
+        await page.locator("[data-element=heading]").textContent(),
+        "RISO",
+        "valid import restores text",
+    );
     for (const width of [320, 768, 1920]) {
         await page.setViewportSize({ width, height: width === 1920 ? 1080 : 900 });
         await ready();
@@ -99,7 +103,7 @@ try {
     }
     assert.deepEqual(errors, []);
     console.log(
-        "PASS: canvas drag, undo/redo, duplicate/delete, shapes, numerals, invalid/valid imports, 320/768/1920px layouts",
+        "PASS: canvas drag, undo/redo, duplicate/delete, shapes, type, invalid/valid imports, 320/768/1920px layouts",
     );
 } finally {
     await browser.close();

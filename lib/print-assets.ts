@@ -1,8 +1,14 @@
 import type { Recipe } from "./studio";
-export const fontFamilies: Record<string, string> = {
-    outfit: "Outfit, sans-serif",
-    serif: "Georgia, serif",
-    noto: "'Noto Sans HK', sans-serif",
+export const typefaces: Record<string, { label: string; family: string }> = {
+    outfit: { label: "Outfit", family: "Outfit, sans-serif" },
+    serif: { label: "Georgia", family: "Georgia, serif" },
+    cooper: { label: "Cooper Black", family: "'Cooper Black', serif" },
+    mazius: { label: "Mazius Display", family: "'Mazius Display', serif" },
+    gotico: { label: "Gotico Antiqua", family: "'Gotico Antiqua', serif" },
+    picnic: { label: "PicNic", family: "PicNic, sans-serif" },
+    noto: { label: "Noto Sans HK", family: "'Noto Sans HK', sans-serif" },
+    "serif-tc": { label: "Noto Serif TC", family: "'Noto Serif TC', 'Noto Sans HK', serif" },
+    shijuef: { label: "Shijuef", family: "Shijuef, 'Noto Sans HK', sans-serif" },
 };
 export function backgroundUrl(recipe: Pick<Recipe, "paper" | "background">) {
     const grid =

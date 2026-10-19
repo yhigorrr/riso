@@ -2,10 +2,21 @@ import type { Ink, OverlapModel } from "@/types/riso";
 import { inRange, isColor, isRecord } from "./validate";
 import { parseStudio as parseV1 } from "./legacy-studio";
 import { parseRecipe as parseOverprint, printDefaults } from "./overprint-state";
+import { typefaces } from "./print-assets";
 
 export type Matrix = [number, number, number, number, number, number];
 export type Form =
-    "text" | "circle" | "flower" | "ring" | "saw" | "triangle" | "square" | "block" | "leaf";
+    | "text"
+    | "circle"
+    | "pebble"
+    | "flower"
+    | "ring"
+    | "loop"
+    | "saw"
+    | "triangle"
+    | "square"
+    | "block"
+    | "leaf";
 export type Element = {
     id: string;
     form: Form;
@@ -105,18 +116,18 @@ export const textures = {
 } satisfies Record<string, PrintTexture>;
 export const compositionNames = [
     "Colour play",
-    "Off register",
-    "Blue note",
     "Colour atlas",
-    "Night shift",
     "Font play",
+    "Night shift",
 ] as const;
 export type Composition = (typeof compositionNames)[number];
 export const formNames: Record<Form, string> = {
     text: "Text",
     circle: "Circle",
+    pebble: "Pebble",
     flower: "Flower",
     ring: "Ring",
+    loop: "Loop",
     saw: "Sawblade",
     triangle: "Triangle",
     square: "Set square",
@@ -176,14 +187,10 @@ export function makeRecipe(name: Composition = "Colour play"): Recipe {
         })),
         fonts: [],
     };
-    const label = (id: string, text: string, x: number, y: number, ink = 1, size = 13) => ({
-        ...element(id, "text", text, ink, x, y, size),
+    const label = (id: string, text: string, x: number, y: number) => ({
+        ...element(id, "text", text, 1, x, y, 24),
         weight: 500,
     });
-    const footer = [
-        label("footer-a", "INDEPENDENT IMPRESSIONS", 85, 974),
-        label("footer-b", "RISO / 001", 690, 974),
-    ];
     if (name === "Colour play" || name === "Colour atlas") {
         base.registration = [
             { x: 0, y: 0, rotation: 0 },
@@ -192,58 +199,38 @@ export function makeRecipe(name: Composition = "Colour play"): Recipe {
             { x: printDefaults.dxD, y: printDefaults.dyD, rotation: printDefaults.rotationD },
         ];
     }
-    if (name === "Colour play")
+    if (name === "Colour play") {
+        base.paper = "#ece0d0";
+        base.inks = [...palettes[2].colors];
         base.elements = [
-            element("circle", "circle", "", 0, 107, 237, 436),
+            element("circle", "circle", "", 0, 175, 204, 554),
             element(
                 "block",
                 "block",
                 "",
                 0,
-                490 - 240 * Math.cos(0.24) - 150 * Math.sin(0.24),
-                700 + 240 * Math.sin(0.24) - 150 * Math.cos(0.24),
-                480,
+                541 - 279 * Math.cos(0.24) - 165 * Math.sin(0.24),
+                867 + 279 * Math.sin(0.24) - 165 * Math.cos(0.24),
+                558,
                 (-0.24 * 180) / Math.PI,
                 1,
-                285 / 480,
+                330 / 558,
             ),
-            element("flower", "flower", "", 1, 321, 199, 472),
-            element("ring", "ring", "", 1, 175, 579, 310),
-            {
-                ...element("triangle", "triangle", "", 2, 0, 0, 100),
-                matrix: [575 / 98, 0, -22.5 / 98, 5, 480 - (50 * 575 - 22.5) / 98, 285],
-            },
+            element("flower", "flower", "", 1, 270, 37, 588),
+            element("ring", "ring", "", 1, -88, 683, 483),
+            element("triangle", "triangle", "", 2, 164, 285, 587, 0, 1, 500 / 587),
             element(
                 "band",
                 "block",
                 "",
                 3,
-                470 - 290 * Math.cos(0.32) + 80 * Math.sin(0.32),
-                540 - 290 * Math.sin(0.32) - 80 * Math.cos(0.32),
-                580,
+                492 - 430 * Math.cos(0.32) + 112.5 * Math.sin(0.32),
+                474 - 430 * Math.sin(0.32) - 112.5 * Math.cos(0.32),
+                700,
                 (0.32 * 180) / Math.PI,
-                1,
-                160 / 580,
+                860 / 700,
+                225 / 700,
             ),
-        ];
-    if (name === "Off register")
-        base.elements = [
-            label("heading", "A little out of register.", 85, 95, 1, 32),
-            element("word-a", "text", "FORM", 0, 93, 292, 232),
-            element("word-b", "text", "FORM", 1, 104, 286, 232),
-            element("word-c", "text", "FORM", 0, 93, 529, 232),
-            element("word-d", "text", "FORM", 1, 104, 523, 232),
-            element("rule-a", "block", "", 0, 98, 800, 692, 0, 1, 0.035),
-            element("rule-b", "block", "", 1, 109, 794, 692, 0, 1, 0.035),
-            ...footer,
-        ];
-    if (name === "Blue note") {
-        base.inks = [...palettes[3].colors];
-        base.background = "editorial";
-        base.texture = { ...textures.Fine };
-        base.elements = [
-            { ...element("numeral", "text", "壹", 0, 263, 229, 360), font: "noto" },
-            element("word", "text", "FORM", 0, 170, 620, 192),
         ];
     }
     if (name === "Colour atlas") {
@@ -264,24 +251,35 @@ export function makeRecipe(name: Composition = "Colour play"): Recipe {
                     });
     }
     if (name === "Night shift") {
-        base.inks = [...palettes[1].colors];
-        base.texture = { ...textures.Screen };
+        base.inks = ["#fa5d46", "#2ac7f6", "#ffe329", "#141414"];
+        base.texture = { ...textures.Fine, grain: 25 };
+        // Type sits on a 24px margin
         base.elements = [
-            label("heading", "NIGHT / SHIFT", 80, 87, 1, 16),
-            element("moon", "circle", "", 0, 212, 212, 454),
-            element("arc", "ring", "", 1, 334, 374, 365),
-            element("title", "text", "AFTER", 1, 83, 637, 171),
-            element("title-b", "text", "HOURS", 0, 122, 779, 164),
-            ...footer,
+            label("heading", "NIGHT / SHIFT", 22.5, 228.8),
+            element("moon", "pebble", "", 0, 27.3, 69.9, 588, 0, 1.176, 1.2),
+            element("arc", "loop", "", 1, 324.8, 372.3, 503, 0, 0.859, 0.996),
+            element("title", "text", "AFTER", 3, 24, -21.4, 257.5),
+            element("title-b", "text", "HOURS", 3, 12.5, 836.5, 245.3),
+            label("footer-a", "INDEPENDENT IMPRESSIONS", 22.5, 833.9),
+            label("footer-b", "RISO / 001", 765.2, 833.9),
         ];
     }
     if (name === "Font play") {
-        base.inks = [...palettes[1].colors];
+        base.paper = "#faf7f2";
+        base.inks = ["#f92a2a", "#2d5ae2", "#fea4a4", "#66d9ff"];
+        base.texture = { ...textures.Fine };
         base.elements = [
-            element("word-a", "text", "FORM", 0, 32, 30, 280),
-            { ...element("word-b", "text", "form", 1, 32, 150, 340), font: "serif" },
-            element("word-c", "text", "TYPE", 2, 32, 470, 310),
-            { ...element("word-d", "text", "type", 3, 80, 580, 350), font: "serif" },
+            { ...element("word-a", "text", "FORM", 0, 77.3, 181.5, 235), font: "cooper" },
+            {
+                ...element("word-b", "text", "form", 1, 150.4, 128.8, 330, 0, 1.108, 1.068),
+                font: "mazius",
+            },
+            { ...element("word-c", "text", "follows", 2, 278.9, 471.4, 116.4), font: "gotico" },
+            {
+                ...element("word-d", "text", "type", 0, 9, 490.5, 300, 0, 1.343, 1.482),
+                font: "serif",
+            },
+            { ...element("word-e", "text", "type", 1, 148.1, 527.5, 453.3), font: "mazius" },
         ];
     }
     return base;
@@ -327,19 +325,24 @@ export function parseStudio(input: unknown): Recipe {
     const copiedType = { type: "ink-state", state: input };
     if (isPreviewMessage(copiedType)) {
         const old = copiedType.state;
-        const result = makeRecipe("Blue note");
-        result.inks[0] = old.color;
-        result.background = old.background;
-        result.elements[0].text = old.numeral;
-        result.elements[1].text = old.word;
-        result.texture = {
-            ...(input.variant === "soft" ? textures.Soft : textures.Fine),
-            grain: old.grain,
-            chips: old.chips,
-            bleed: old.bleed,
-            overprint: old.overprint,
+        return {
+            ...makeRecipe("Font play"),
+            title: "Type study",
+            paper: "#ffffff",
+            inks: [old.color, ...palettes[3].colors.slice(1)],
+            background: old.background,
+            texture: {
+                ...(input.variant === "soft" ? textures.Soft : textures.Fine),
+                grain: old.grain,
+                chips: old.chips,
+                bleed: old.bleed,
+                overprint: old.overprint,
+            },
+            elements: [
+                { ...element("numeral", "text", old.numeral, 0, 263, 229, 360), font: "noto" },
+                element("word", "text", old.word, 0, 170, 620, 192),
+            ],
         };
-        return result;
     }
     if (input.kind === "riso-studio" && input.version === 1) {
         const old = parseV1(input);
@@ -369,7 +372,7 @@ export function parseStudio(input: unknown): Recipe {
             shapes: "Colour play",
             chart: "Colour atlas",
             type: "Font play",
-            word: "Off register",
+            word: "Font play",
         } as const;
         const r = makeRecipe(compositions[old.composition]);
         r.inks = [old.a, old.b, old.c, old.d];
@@ -499,7 +502,7 @@ export function parseStudio(input: unknown): Recipe {
         )
     )
         throw new Error("Each ink supports up to 16 elements.");
-    const allowedFonts = ["outfit", "serif", "noto", ...input.fonts.map((f) => f.id)];
+    const allowedFonts = [...Object.keys(typefaces), ...input.fonts.map((f) => f.id)];
     for (const e of input.elements) {
         if (
             !isRecord(e) ||
