@@ -22,7 +22,7 @@ export default function CompositionPanel({
                         onClick={() => onChange(name)}
                     >
                         <Image
-                            src={`/previews/${i}.png`}
+                            src={`/previews/${i}.webp`}
                             width={120}
                             height={144}
                             alt=""
