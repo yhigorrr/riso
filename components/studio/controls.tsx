@@ -1,8 +1,19 @@
 "use client";
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { motion } from "motion/react";
+import {
+    Children,
+    useEffect,
+    useId,
+    useLayoutEffect,
+    useRef,
+    useState,
+    type ReactNode,
+} from "react";
+import { AnimatePresence, motion, type Variants } from "motion/react";
 import * as SelectPrimitive from "@radix-ui/react-select";
+import { Button as AriaButton, Group, Input, Label, NumberField } from "react-aria-components";
 import { CaretDownIcon } from "@phosphor-icons/react/dist/csr/CaretDown";
+import { CaretUpIcon } from "@phosphor-icons/react/dist/csr/CaretUp";
+import { CaretRightIcon } from "@phosphor-icons/react/dist/csr/CaretRight";
 import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
 import clsx from "clsx";
 import { PANEL_EASE } from "@/lib/ease";
@@ -18,6 +29,20 @@ const at = (fraction: number, offset = 0) =>
 // Segments
 const PILL_EASE = [0.65, 0, 0.35, 1] as const;
 
+// Advanced reveal
+const REVEAL: Variants = {
+    shown: { transition: { staggerChildren: 0.025 } },
+    exit: { opacity: 0, transition: { duration: 0.12, ease: "easeOut" } },
+};
+const REVEAL_ITEM: Variants = {
+    hidden: { opacity: 0, transform: "translateY(-6px)" },
+    shown: {
+        opacity: 1,
+        transform: "translateY(0px)",
+        transition: { duration: 0.24, ease: PANEL_EASE },
+    },
+};
+
 export function ControlSection({
     title,
     index,
@@ -30,16 +55,29 @@ export function ControlSection({
     children: ReactNode;
 }) {
     return (
-        <section className="border-b border-border py-5.25">
-            <div className="mb-3.5 flex items-center justify-between">
-                <h2 className="font-medium">{title}</h2>
-                {index && (
-                    <span className="text-2xs text-muted-foreground tabular-nums">{index}</span>
-                )}
-                {actions}
-            </div>
-            {children}
-        </section>
+        <>
+            <section className="py-5.25">
+                <div className="mb-3.5 flex items-center justify-between">
+                    <h2 className="font-bold">{title}</h2>
+                    {actions}
+                </div>
+                {children}
+            </section>
+            <Separator />
+        </>
+    );
+}
+
+export function Separator({ vertical }: { vertical?: boolean }) {
+    return (
+        <div
+            role="separator"
+            aria-orientation={vertical ? "vertical" : "horizontal"}
+            className={clsx(
+                "shrink-0 border-border",
+                vertical ? "mx-2 h-4.5 w-0 border-l" : "h-0 w-full border-t",
+            )}
+        />
     );
 }
 
@@ -67,20 +105,51 @@ export function TextButton(props: React.ButtonHTMLAttributes<HTMLButtonElement>)
     return (
         <button
             type="button"
-            className="inline-flex items-center gap-1.5 py-1 text-xs text-muted-foreground hover:text-accent"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-sm text-foreground hover:bg-foreground/5"
             {...props}
         />
     );
 }
 
 export function Advanced({ label, children }: { label: string; children: ReactNode }) {
+    const id = useId();
+    const [open, setOpen] = useState(false);
     return (
-        <details className="group/advanced mt-4">
-            <summary className="py-0.75 text-xs text-muted-foreground group-open/advanced:text-accent">
-                {label}
-            </summary>
-            {children}
-        </details>
+        <div className="mt-4">
+            <button
+                type="button"
+                className="flex items-center gap-1.5 py-1 text-sm"
+                aria-expanded={open}
+                aria-controls={id}
+                onClick={() => setOpen(!open)}
+            >
+                <CaretRightIcon
+                    size={12}
+                    className={clsx(
+                        "transition-transform duration-200 ease-out",
+                        open && "rotate-90",
+                    )}
+                />
+                <span className="">{label}</span>
+            </button>
+            <AnimatePresence>
+                {open && (
+                    <motion.div
+                        id={id}
+                        variants={REVEAL}
+                        initial="hidden"
+                        animate="shown"
+                        exit="exit"
+                    >
+                        {Children.toArray(children).map((child, i) => (
+                            <motion.div key={i} variants={REVEAL_ITEM}>
+                                {child}
+                            </motion.div>
+                        ))}
+                    </motion.div>
+                )}
+            </AnimatePresence>
+        </div>
     );
 }
 
@@ -93,62 +162,92 @@ export function DimensionInput({
     value: number;
     onChange: (value: number) => void;
 }) {
-    const input = useRef<HTMLInputElement>(null);
-    const formatted = String(Math.round(value * 10000) / 10000);
+    // Shift steps by 10
+    const [shift, setShift] = useState(false);
     useEffect(() => {
-        if (input.current) input.current.value = formatted;
-    }, [formatted]);
+        const track = (event: KeyboardEvent) => setShift(event.shiftKey);
+        window.addEventListener("keydown", track);
+        window.addEventListener("keyup", track);
+        return () => {
+            window.removeEventListener("keydown", track);
+            window.removeEventListener("keyup", track);
+        };
+    }, []);
     return (
-        <Field label={label}>
-            <TextInput
-                ref={input}
-                type="number"
-                step="any"
-                defaultValue={formatted}
-                onBlur={(e) => {
-                    const next = e.currentTarget.valueAsNumber;
-                    if (Number.isFinite(next) && next > 0 && next !== value) onChange(next);
-                    else e.currentTarget.value = formatted;
-                }}
-                onKeyDown={(e) => {
-                    if (e.key === "Escape") e.currentTarget.value = formatted;
-                    if (e.key === "Enter" || e.key === "Escape") e.currentTarget.blur();
-                }}
-            />
-        </Field>
+        <NumberField
+            className="my-3.5 flex flex-col gap-1.5 text-sm"
+            value={value}
+            step={shift ? 10 : undefined}
+            commitBehavior="validate"
+            validationBehavior="aria"
+            formatOptions={{ maximumFractionDigits: 1, useGrouping: false }}
+            onChange={(next) => {
+                if (Number.isFinite(next) && next > 0 && Math.abs(next - value) >= 0.05)
+                    onChange(next);
+            }}
+        >
+            <Label>{label}</Label>
+            <Group
+                className={({ isFocusWithin }) =>
+                    clsx(
+                        "flex h-8.75 items-center rounded-lg border border-border bg-muted",
+                        isFocusWithin && "outline-2 outline-offset-3 outline-accent",
+                    )
+                }
+            >
+                <Input className="h-full w-full min-w-0 bg-transparent px-2 text-xl outline-none" />
+                <div className="flex flex-col pr-1">
+                    <AriaButton
+                        slot="increment"
+                        className="grid h-3.5 w-5 place-items-center text-muted-foreground hover:text-foreground active:transform-none"
+                    >
+                        <CaretUpIcon size={12} />
+                    </AriaButton>
+                    <AriaButton
+                        slot="decrement"
+                        className="grid h-3.5 w-5 place-items-center text-muted-foreground hover:text-foreground active:transform-none"
+                    >
+                        <CaretDownIcon size={12} />
+                    </AriaButton>
+                </div>
+            </Group>
+        </NumberField>
     );
 }
 
 export function IconButton({
     label,
+    title,
     above,
+    start,
     children,
     ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & {
     label: string;
     above?: boolean;
+    start?: boolean;
     children: ReactNode;
 }) {
     return (
         <button
             type="button"
             className={clsx(
-                "group/tip relative inline-grid size-8 shrink-0 place-items-center rounded-lg hover:bg-foreground/5",
+                "group/tip relative inline-grid size-9 shrink-0 place-items-center rounded-lg hover:z-1 hover:bg-foreground/5 focus-visible:z-1",
                 props["aria-pressed"] === true && "bg-accent/15 text-accent",
             )}
             aria-label={label}
-            title={label}
             {...props}
         >
             {children}
             <span
                 className={clsx(
-                    "pointer-events-none invisible absolute right-0 z-20 rounded-sm bg-foreground px-2 py-1.25 text-xs whitespace-nowrap text-background opacity-0 transition-opacity duration-120 group-hover/tip:visible group-hover/tip:opacity-100 group-hover/tip:delay-350 group-focus-visible/tip:visible group-focus-visible/tip:opacity-100 group-focus-visible/tip:delay-350 max-phone:hidden",
+                    "pointer-events-none invisible absolute z-20 rounded-sm bg-foreground px-2 py-1.25 text-xs whitespace-nowrap text-background opacity-0 transition-opacity duration-120 group-hover/tip:visible group-hover/tip:opacity-100 group-hover/tip:delay-350 group-focus-visible/tip:visible group-focus-visible/tip:opacity-100 group-focus-visible/tip:delay-350 max-phone:hidden",
                     above ? "bottom-[calc(100%+7px)]" : "top-[calc(100%+7px)]",
+                    start ? "left-0" : "right-0",
                 )}
                 role="tooltip"
             >
-                {label}
+                {title ?? label}
             </span>
         </button>
     );
@@ -312,8 +411,8 @@ export function Segments<T extends string | number | null>({
                     aria-label={optionLabel?.(option)}
                     aria-pressed={value === option}
                     className={clsx(
-                        "inline-flex min-h-7.5 items-center justify-center gap-1.5 rounded-xl px-2.5 text-sm whitespace-nowrap active:transform-none",
-                        onCanvas && "max-phone:gap-1 max-phone:px-1.25 max-phone:text-2xs",
+                        "inline-flex min-h-8 items-center justify-center gap-1.5 rounded-xl px-2.5 text-sm whitespace-nowrap active:transform-none",
+                        onCanvas && "max-phone:gap-1 max-phone:px-1.25 max-phone:text-xs",
                     )}
                     onClick={() => onChange(option)}
                 >
@@ -346,7 +445,7 @@ export function Select<T extends string>({
         <SelectPrimitive.Root value={value} onValueChange={(v) => onChange(v as T)}>
             <SelectPrimitive.Trigger
                 className={clsx(
-                    "flex h-9 items-center justify-between gap-2 rounded-2xl bg-muted pr-3 pl-3.5 text-left whitespace-nowrap",
+                    "flex h-9 items-center justify-between gap-2 rounded-xl bg-muted pr-3 pl-3.5 text-left whitespace-nowrap active:transform-none border border-foreground/10",
                     className,
                 )}
                 aria-label={label}
@@ -378,13 +477,13 @@ export function Select<T extends string>({
                     sideOffset={4}
                 >
                     <motion.div
-                        className="origin-(--radix-select-content-transform-origin) rounded-2xl bg-muted/90 p-1 backdrop-blur-md"
+                        className="origin-(--radix-select-content-transform-origin) rounded-2xl bg-muted p-1 border border-foreground/10"
                         initial={{ opacity: 0, scale: 0.95 }}
                         animate={{ opacity: 1, scale: 1 }}
                         transition={{ duration: 0.2, ease: PANEL_EASE }}
                     >
                         <SelectPrimitive.Viewport>
-                            <ScrollArea className="max-h-[min(16rem,calc(var(--radix-select-content-available-height)-0.5rem))]">
+                            <ScrollArea className="max-h-40">
                                 {options.map((option) => (
                                     <SelectPrimitive.Item
                                         key={option.value}
@@ -392,8 +491,8 @@ export function Select<T extends string>({
                                         className={clsx(
                                             "relative flex h-7.5 cursor-pointer items-center rounded-xl pr-8 pl-2.5 whitespace-nowrap outline-none select-none transition-colors duration-150 not-first:mt-0.5",
                                             option.value === value
-                                                ? "bg-foreground/80 text-background"
-                                                : "hover:bg-foreground/8 focus:bg-foreground/8",
+                                                ? "bg-accent text-accent-foreground backdrop-blur-md"
+                                                : "hover:bg-secondary focus:bg-secondary",
                                         )}
                                     >
                                         <SelectPrimitive.ItemText>

@@ -19,6 +19,7 @@ import {
     useReducedMotion,
 } from "motion/react";
 import Link from "next/link";
+import { toast } from "sonner";
 import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react/dist/csr/ArrowCounterClockwise";
 import { ArrowClockwiseIcon } from "@phosphor-icons/react/dist/csr/ArrowClockwise";
 import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/csr/DownloadSimple";
@@ -35,7 +36,8 @@ import CompositionPanel from "./composition-panel";
 import InkPanel from "./ink-panel";
 import PrintPanel from "./print-panel";
 import ElementPanel from "./element-panel";
-import { IconButton, Segments, Select, TextButton } from "./controls";
+import { IconButton, Segments, Select, Separator, TextButton } from "./controls";
+import { Toaster } from "./toaster";
 import { useRecipe } from "@/lib/use-recipe";
 import { makeRecipe, openRecipe, type Matrix } from "@/lib/studio";
 import { PANEL_EASE } from "@/lib/ease";
@@ -50,13 +52,12 @@ const TAB_SWAP = {
 };
 
 export default function Studio({ onLoadStep }: { onLoadStep: (step: number) => void }) {
-    const { recipe, update, undo, redo, canUndo, canRedo, saveError } = useRecipe();
+    const { recipe, update, undo, redo, canUndo, canRedo } = useRecipe();
     const [selected, setSelected] = useState<string | null>(null);
     const [clean, setClean] = useState(false);
     const [grid, setGrid] = useState(false);
     const [view, setView] = useState<number | null>(null);
     const [tab, setTab] = useState<"Print" | "Layers">("Print");
-    const [status, setStatus] = useState("");
     const [format, setFormat] = useState("PNG");
     const [exporting, setExporting] = useState(false);
     const [drawerOpen, setDrawerOpen] = useState(false);
@@ -250,7 +251,7 @@ export default function Studio({ onLoadStep }: { onLoadStep: (step: number) => v
                 if (!cancelled) print.current?.reprint();
             })
             .catch(() => {
-                if (!cancelled) setStatus("A saved font could not be loaded.");
+                if (!cancelled) toast.error("A saved font could not be loaded.");
             })
             .then(() => document.fonts.ready)
             .then(() => {
@@ -299,9 +300,9 @@ export default function Studio({ onLoadStep }: { onLoadStep: (step: number) => v
             await loadRecipeFonts(next);
             update(next);
             resetView();
-            setStatus("Recipe loaded.");
+            toast("Recipe loaded.");
         } catch (e) {
-            setStatus(e instanceof Error ? e.message : "Could not open recipe.");
+            toast.error(e instanceof Error ? e.message : "Could not open recipe.");
         }
     }
     async function exportPrint() {
@@ -334,9 +335,9 @@ export default function Studio({ onLoadStep }: { onLoadStep: (step: number) => v
             } else {
                 download(blob, `riso-${recipe.seed}${format === "Texture" ? "-texture" : ""}.png`);
             }
-            setStatus("Print downloaded.");
+            toast("Print downloaded.");
         } catch (e) {
-            setStatus(e instanceof Error ? e.message : "Could not export print.");
+            toast.error(e instanceof Error ? e.message : "Could not export print.");
         } finally {
             setExporting(false);
         }
@@ -364,7 +365,7 @@ export default function Studio({ onLoadStep }: { onLoadStep: (step: number) => v
             >
                 <ArrowClockwiseIcon size={18} />
             </IconButton>
-            <span className="mx-2 h-4.5 w-px bg-border" />
+            <Separator vertical />
             <IconButton
                 above={above}
                 label="Show grid"
@@ -396,7 +397,7 @@ export default function Studio({ onLoadStep }: { onLoadStep: (step: number) => v
             <AnimatePresence mode="wait" initial={false} custom={direction}>
                 <motion.div
                     key={tab}
-                    className="flex shrink-0 grow flex-col"
+                    className="flex shrink-0 grow flex-col select-none"
                     custom={direction}
                     variants={TAB_SWAP}
                     initial="enter"
@@ -415,18 +416,20 @@ export default function Studio({ onLoadStep }: { onLoadStep: (step: number) => v
                             />
                             <InkPanel recipe={recipe} update={update} />
                             <PrintPanel recipe={recipe} update={update} />
-                            <div className="mt-4.25 flex gap-3.75 max-phone:hidden">
+                            <div className="my-4.25 flex gap-3.75 max-phone:hidden">
                                 <IconButton
+                                    start
+                                    above
                                     label="Copy recipe"
                                     onClick={async () => {
                                         try {
                                             await navigator.clipboard.writeText(
                                                 JSON.stringify(recipe, null, 2),
                                             );
-                                            setStatus("Recipe copied.");
+                                            toast("Recipe copied.");
                                         } catch {
                                             saveRecipe();
-                                            setStatus("Clipboard unavailable. Recipe downloaded.");
+                                            toast("Clipboard unavailable. Recipe downloaded.");
                                         }
                                     }}
                                 >
@@ -441,6 +444,7 @@ export default function Studio({ onLoadStep }: { onLoadStep: (step: number) => v
                                     Save recipe
                                 </TextButton>
                             </div>
+                            <Separator />
                         </>
                     ) : (
                         <ElementPanel
@@ -448,31 +452,29 @@ export default function Studio({ onLoadStep }: { onLoadStep: (step: number) => v
                             update={update}
                             selected={selected}
                             select={select}
-                            status={setStatus}
                         />
                     )}
-                    <p
-                        className="mt-2 min-h-4.25 text-xs text-muted-foreground wrap-anywhere"
-                        role="status"
-                    >
-                        {saveError || status}
-                    </p>
-                    <div className="mt-auto flex gap-2 border-t border-border pt-3.5 pb-4.5 max-phone:hidden">
-                        <Select
-                            label="Export format"
-                            value={format}
-                            options={["PNG", "SVG", "Texture"].map((f) => ({ value: f, label: f }))}
-                            onChange={setFormat}
-                        />
-                        <button
-                            className="inline-flex min-h-9 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-3.5 text-primary-foreground hover:bg-accent hover:text-accent-foreground font-bold transition-colors duration-100"
-                            aria-label={`Export ${format}`}
-                            disabled={exporting}
-                            onClick={() => void exportPrint()}
-                        >
-                            <DownloadSimpleIcon size={18} weight="bold" />
-                            <span>{exporting ? "Printing" : "Export"}</span>
-                        </button>
+                    <div className="mt-auto max-phone:hidden">
+                        <div className="flex gap-2 pt-3.5 pb-4.5">
+                            <Select
+                                label="Export format"
+                                value={format}
+                                options={["PNG", "SVG", "Texture"].map((f) => ({
+                                    value: f,
+                                    label: f,
+                                }))}
+                                onChange={setFormat}
+                            />
+                            <button
+                                className="inline-flex min-h-9 flex-1 items-center justify-center gap-2 rounded-2xl bg-primary px-4 pr-5 text-primary-foreground hover:bg-accent hover:text-accent-foreground font-semibold transition-colors duration-100"
+                                aria-label={`Export ${format}`}
+                                disabled={exporting}
+                                onClick={() => void exportPrint()}
+                            >
+                                <DownloadSimpleIcon size={20} weight="bold" />
+                                <span>{exporting ? "Printing" : "Export"}</span>
+                            </button>
+                        </div>
                     </div>
                 </motion.div>
             </AnimatePresence>
@@ -584,7 +586,7 @@ export default function Studio({ onLoadStep }: { onLoadStep: (step: number) => v
                                     <MinusIcon size={16} />
                                 </IconButton>
                                 <button
-                                    className="h-8 min-w-12 px-1 text-2xs tabular-nums max-phone:min-w-9 max-phone:px-0"
+                                    className="h-8 min-w-12 px-1 text-xs tabular-nums max-phone:min-w-9 max-phone:px-0"
                                     title="Fit canvas (Ctrl+scroll to zoom)"
                                     aria-label="Fit canvas"
                                     onClick={() => {
@@ -677,6 +679,7 @@ export default function Studio({ onLoadStep }: { onLoadStep: (step: number) => v
                         </aside>
                     )}
                 </main>
+                <Toaster />
                 <input
                     hidden
                     type="file"

@@ -14,14 +14,39 @@ export default function PrintPanel({ recipe, update }: { recipe: Recipe; update:
         null;
     return (
         <ControlSection title="Impression" index="03">
-            <div className="mb-3.5 flex items-center justify-between text-sm">
-                Paper
-                <ColorPicker
-                    label="Paper colour"
-                    value={recipe.paper}
-                    onChange={(paper) => update((r) => ({ ...r, paper }))}
+            <p className="mb-2.5 text-sm">Paper</p>
+            <div className="mb-5 flex items-center gap-2">
+                <Select
+                    label="Background"
+                    value={recipe.background}
+                    options={[
+                        { value: "plain", label: "Plain" },
+                        { value: "grid", label: "Grid" },
+                    ]}
+                    onChange={(background) => update((r) => ({ ...r, background }))}
                 />
+                <div className="grid size-9 place-items-center rounded-xl ">
+                    <ColorPicker
+                        label="Paper colour"
+                        value={recipe.paper}
+                        onChange={(paper) => update((r) => ({ ...r, paper }))}
+                        size="md"
+                    />
+                </div>
+                {recipe.background === "grid" && (
+                    <div className="grid size-9 place-items-center rounded-xl ">
+                        <ColorPicker
+                            label="Grid colour"
+                            value={recipe.gridColor}
+                            onChange={(gridColor) => update((r) => ({ ...r, gridColor }))}
+                            size="md"
+                        />
+                    </div>
+                )}
             </div>
+            <label htmlFor="print-finish" className="text-sm mb-2.5 block">
+                Print finish
+            </label>
             <Segments
                 label="Print finish"
                 value={finish}
@@ -91,27 +116,20 @@ export default function PrintPanel({ recipe, update }: { recipe: Recipe; update:
                         onChange={(v) => change(key, v)}
                     />
                 ))}
-                <Field label="Background">
-                    <Select
-                        label="Background"
-                        className="w-full"
-                        value={recipe.background}
-                        options={[
-                            { value: "plain", label: "Paper" },
-                            { value: "grid", label: "Grid" },
-                            { value: "editorial", label: "Editorial" },
-                        ]}
-                        onChange={(background) => update((r) => ({ ...r, background }))}
-                    />
-                </Field>
+                <div className="grid grid-cols-2 gap-3">
+                    <div className="my-3.5 flex flex-col gap-1.5 text-sm">
+                        Print
+                        <button
+                            type="button"
+                            className="flex h-9 w-full items-center justify-center gap-2 rounded-xl bg-muted text-secondary-foreground border border-foreground/10"
+                            onClick={() => update((r) => ({ ...r, seed: (r.seed % 99999) + 1 }))}
+                        >
+                            <ShuffleIcon size={16} />
+                            Shuffle
+                        </button>
+                    </div>
+                </div>
             </Advanced>
-            <button
-                className="mt-4.5 flex h-9.25 w-full items-center justify-center gap-2.5 rounded-lg bg-muted text-sm text-secondary-foreground"
-                onClick={() => update((r) => ({ ...r, seed: (r.seed % 99999) + 1 }))}
-            >
-                <ShuffleIcon size={18} />
-                Pull another print
-            </button>
         </ControlSection>
     );
 }

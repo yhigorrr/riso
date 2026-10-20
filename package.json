@@ -9,7 +9,7 @@
         "start": "next start",
         "lint": "eslint .",
         "typecheck": "tsc --noEmit",
-        "test": "tsx tools/check-core.ts && tsx --test tools/studio.test.ts",
+        "test": "tsx --test tools/studio.test.ts",
         "test:browser": "node tools/check-browser.mjs && node tools/check-editor.mjs && node tools/check-features.mjs && node tools/check-transform.mjs && node tools/check-transform-anchors.mjs && node tools/check-canvas.mjs",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
@@ -24,7 +24,8 @@
         "react": "19.2.8",
         "react-aria-components": "1.22.1",
         "react-dom": "19.2.8",
-        "react-moveable": "0.56.0"
+        "react-moveable": "0.56.0",
+        "sonner": "2.0.8"
     },
     "devDependencies": {
         "@playwright/test": "1.58.2",

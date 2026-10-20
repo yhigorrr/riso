@@ -3,7 +3,6 @@ import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { PlusIcon } from "@phosphor-icons/react/dist/csr/Plus";
 import { CopyIcon } from "@phosphor-icons/react/dist/csr/Copy";
 import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
-import { UploadSimpleIcon } from "@phosphor-icons/react/dist/csr/UploadSimple";
 import clsx from "clsx";
 import { element, formNames, type Element, type Form, type Recipe } from "@/lib/studio";
 import { loadRecipeFonts, typefaces } from "@/lib/print-assets";
@@ -19,19 +18,18 @@ import {
     TextInput,
 } from "./controls";
 import type { UpdateRecipe } from "@/lib/use-recipe";
+import { toast } from "sonner";
 
 export default function ElementPanel({
     recipe,
     update,
     selected,
     select,
-    status,
 }: {
     recipe: Recipe;
     update: UpdateRecipe;
     selected: string | null;
     select: (id: string | null) => void;
-    status: (s: string) => void;
 }) {
     const [form, setForm] = useState<Form>("text");
     const fontInput = useRef<HTMLInputElement>(null);
@@ -121,9 +119,9 @@ export default function ElementPanel({
             };
             await loadRecipeFonts(next);
             update(next);
-            status("Font added.");
+            toast("Font added.");
         } catch (e) {
-            status(e instanceof Error ? e.message : "Could not load font.");
+            toast.error(e instanceof Error ? e.message : "Could not load font.");
         }
     }
     return (
@@ -147,7 +145,7 @@ export default function ElementPanel({
                             <span className="truncate">
                                 {e.form === "text" ? e.text : formNames[e.form]}
                             </span>
-                            <small className="ml-auto text-2xs text-muted-foreground">
+                            <small className="ml-auto text-xs text-muted-foreground">
                                 {"ABCD"[e.ink]}
                             </small>
                         </button>
@@ -167,7 +165,7 @@ export default function ElementPanel({
                         onClick={add}
                         disabled={recipe.elements.length >= 48}
                     >
-                        <PlusIcon size={18} />
+                        <PlusIcon size={20} />
                     </IconButton>
                 </div>
             </ControlSection>
@@ -216,7 +214,18 @@ export default function ElementPanel({
                                 <TextInput
                                     value={active.text}
                                     maxLength={64}
-                                    onChange={(e) => change({ text: e.target.value })}
+                                    onChange={(e) => {
+                                        const text = e.target.value;
+                                        update(
+                                            (r) => ({
+                                                ...r,
+                                                elements: r.elements.map((el) =>
+                                                    el.id === selected ? { ...el, text } : el,
+                                                ),
+                                            }),
+                                            `text-${selected}`,
+                                        );
+                                    }}
                                 />
                             </Field>
                             <Field label="Typeface">
@@ -237,10 +246,6 @@ export default function ElementPanel({
                                     onChange={(font) => change({ font })}
                                 />
                             </Field>
-                            <TextButton onClick={() => fontInput.current?.click()}>
-                                <UploadSimpleIcon size={15} />
-                                Add font
-                            </TextButton>
                             <input
                                 hidden
                                 ref={fontInput}
@@ -363,9 +368,11 @@ export default function ElementPanel({
                                 }}
                             />
                         ))}
-                        <TextButton onClick={() => change({ matrix: [1, 0, 0, 1, 200, 200] })}>
-                            Reset transform
-                        </TextButton>
+                        <div className="mt-3.5">
+                            <TextButton onClick={() => change({ matrix: [1, 0, 0, 1, 200, 200] })}>
+                                Reset
+                            </TextButton>
+                        </div>
                     </Advanced>
                 </ControlSection>
             )}

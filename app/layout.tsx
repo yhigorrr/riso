@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-    title: "riso / a little out of register",
+    title: "riso · yhigor",
     description:
         "An open risograph playground. Mix inks, move type and shapes, and pull a print. Made by YGB.",
 };

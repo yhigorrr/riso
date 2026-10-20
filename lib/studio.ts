@@ -1,7 +1,5 @@
 import type { Ink, OverlapModel } from "@/types/riso";
 import { inRange, isColor, isRecord } from "./validate";
-import { parseStudio as parseV1 } from "./legacy-studio";
-import { parseRecipe as parseOverprint, printDefaults } from "./overprint-state";
 import { typefaces } from "./print-assets";
 
 export type Matrix = [number, number, number, number, number, number];
@@ -40,7 +38,8 @@ export type Recipe = {
     kind: "riso-studio";
     title: string;
     paper: string;
-    background: "plain" | "grid" | "editorial";
+    background: "plain" | "grid";
+    gridColor: string;
     seed: number;
     inks: string[];
     densities: number[];
@@ -114,13 +113,13 @@ export const textures = {
         spacing: 4,
     },
 } satisfies Record<string, PrintTexture>;
-export const compositionNames = [
-    "Colour play",
-    "Colour atlas",
-    "Font play",
-    "Night shift",
-] as const;
-export type Composition = (typeof compositionNames)[number];
+export const compositions = {
+    shapes: "Shapes",
+    atlas: "Atlas",
+    fonts: "Fonts",
+    night: "Night",
+} as const;
+export type Composition = keyof typeof compositions;
 export const formNames: Record<Form, string> = {
     text: "Text",
     circle: "Circle",
@@ -166,13 +165,14 @@ export function element(
         weight: 900,
     };
 }
-export function makeRecipe(name: Composition = "Colour play"): Recipe {
+export function makeRecipe(name: Composition = "shapes"): Recipe {
     const base: Recipe = {
         version: 2,
         kind: "riso-studio",
         title: name,
         paper: "#ffffff",
         background: "plain",
+        gridColor: "#86977e",
         seed: 31,
         inks: [...palettes[0].colors],
         densities: [94, 90, 88, 85],
@@ -191,17 +191,18 @@ export function makeRecipe(name: Composition = "Colour play"): Recipe {
         ...element(id, "text", text, 1, x, y, 24),
         weight: 500,
     });
-    if (name === "Colour play" || name === "Colour atlas") {
+    if (name === "shapes" || name === "atlas") {
         base.registration = [
             { x: 0, y: 0, rotation: 0 },
-            { x: printDefaults.dx, y: printDefaults.dy, rotation: printDefaults.rotation },
-            { x: printDefaults.dxC, y: printDefaults.dyC, rotation: printDefaults.rotationC },
-            { x: printDefaults.dxD, y: printDefaults.dyD, rotation: printDefaults.rotationD },
+            { x: 18, y: -10, rotation: -1 },
+            { x: -42, y: 30, rotation: 1 },
+            { x: 48, y: 45, rotation: -2 },
         ];
     }
-    if (name === "Colour play") {
+    if (name === "shapes") {
         base.paper = "#ece0d0";
         base.inks = [...palettes[2].colors];
+        base.texture = { ...textures.Fine };
         base.elements = [
             element("circle", "circle", "", 0, 175, 204, 554),
             element(
@@ -233,7 +234,7 @@ export function makeRecipe(name: Composition = "Colour play"): Recipe {
             ),
         ];
     }
-    if (name === "Colour atlas") {
+    if (name === "atlas") {
         for (let row = 0; row < 3; row++)
             for (let col = 0; col < 3; col++)
                 for (let ink = 0; ink < 4; ink++)
@@ -250,7 +251,7 @@ export function makeRecipe(name: Composition = "Colour play"): Recipe {
                         coverage: [100, 65, 30][ink ? col : row],
                     });
     }
-    if (name === "Night shift") {
+    if (name === "night") {
         base.inks = ["#fa5d46", "#2ac7f6", "#ffe329", "#141414"];
         base.texture = { ...textures.Fine, grain: 25 };
         // Type sits on a 24px margin
@@ -264,10 +265,10 @@ export function makeRecipe(name: Composition = "Colour play"): Recipe {
             label("footer-b", "RISO / 001", 765.2, 833.9),
         ];
     }
-    if (name === "Font play") {
+    if (name === "fonts") {
         base.paper = "#faf7f2";
         base.inks = ["#f92a2a", "#2d5ae2", "#fea4a4", "#66d9ff"];
-        base.texture = { ...textures.Fine };
+        base.texture = { ...textures.Wet };
         base.elements = [
             { ...element("word-a", "text", "FORM", 0, 77.3, 181.5, 235), font: "cooper" },
             {
@@ -284,146 +285,8 @@ export function makeRecipe(name: Composition = "Colour play"): Recipe {
     }
     return base;
 }
-// Type study preview
-interface PreviewState {
-    numeral: string;
-    word: string;
-    grain: number;
-    chips: number;
-    bleed: number;
-    overprint: number;
-    color: string;
-    background: "editorial" | "grid" | "plain";
-    clean: boolean;
-}
-function isPreviewMessage(value: unknown): value is { type: "ink-state"; state: PreviewState } {
-    if (
-        !value ||
-        typeof value !== "object" ||
-        !("type" in value) ||
-        value.type !== "ink-state" ||
-        !("state" in value)
-    )
-        return false;
-    const state = value.state as Partial<PreviewState> | null;
-    return (
-        !!state &&
-        typeof state.numeral === "string" &&
-        state.numeral.length <= 2 &&
-        typeof state.word === "string" &&
-        state.word.length <= 8 &&
-        [state.grain, state.chips, state.bleed, state.overprint].every(
-            (v) => typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 100,
-        ) &&
-        isColor(state.color) &&
-        ["editorial", "grid", "plain"].includes(state.background ?? "") &&
-        typeof state.clean === "boolean"
-    );
-}
 export function parseStudio(input: unknown): Recipe {
-    if (!isRecord(input)) throw new Error("Choose a riso recipe.");
-    const copiedType = { type: "ink-state", state: input };
-    if (isPreviewMessage(copiedType)) {
-        const old = copiedType.state;
-        return {
-            ...makeRecipe("Font play"),
-            title: "Type study",
-            paper: "#ffffff",
-            inks: [old.color, ...palettes[3].colors.slice(1)],
-            background: old.background,
-            texture: {
-                ...(input.variant === "soft" ? textures.Soft : textures.Fine),
-                grain: old.grain,
-                chips: old.chips,
-                bleed: old.bleed,
-                overprint: old.overprint,
-            },
-            elements: [
-                { ...element("numeral", "text", old.numeral, 0, 263, 229, 360), font: "noto" },
-                element("word", "text", old.word, 0, 170, 620, 192),
-            ],
-        };
-    }
-    if (input.kind === "riso-studio" && input.version === 1) {
-        const old = parseV1(input);
-        return {
-            ...makeRecipe(),
-            ...old,
-            version: 2,
-            background: "plain",
-            texture: { ...textures.Soft, ...old.texture },
-            elements: old.elements.map((e) => ({
-                ...e,
-                form: e.form === "triangle" ? "square" : e.form,
-                coverage: 100,
-                weight: 900,
-                size: (e.size * 900) / 760,
-                matrix: [
-                    ...e.matrix.slice(0, 4),
-                    (e.matrix[4] * 900) / 760,
-                    (e.matrix[5] * 1080) / 880,
-                ] as Matrix,
-            })),
-        };
-    }
-    if (input.kind !== "riso-studio" && (input.version === 1 || input.version === 2)) {
-        const old = parseOverprint(input);
-        const compositions = {
-            shapes: "Colour play",
-            chart: "Colour atlas",
-            type: "Font play",
-            word: "Font play",
-        } as const;
-        const r = makeRecipe(compositions[old.composition]);
-        r.inks = [old.a, old.b, old.c, old.d];
-        r.densities = [old.densityA, old.densityB, old.densityC, old.densityD];
-        r.seed = old.seed;
-        r.model = old.model;
-        r.overlaps = { ...old.overrides, 3: old.ab };
-        r.texture = {
-            ...textures.Soft,
-            mode: old.texture === "screen" ? "screen" : "soft",
-            spacing: old.scale,
-            grain: old.grain,
-            chips: old.chips,
-            bleed: old.edge,
-        };
-        r.registration = [
-            { x: 0, y: 0, rotation: 0 },
-            { x: old.dx, y: old.dy, rotation: old.rotation },
-            { x: old.dxC, y: old.dyC, rotation: old.rotationC },
-            { x: old.dxD, y: old.dyD, rotation: old.rotationD },
-        ];
-        r.elements = r.elements
-            .filter((e) => e.ink < old.count)
-            .map((e) =>
-                e.form === "text" && e.id.startsWith("word")
-                    ? {
-                          ...e,
-                          text:
-                              old.composition === "word"
-                                  ? old.textA
-                                  : [old.textA, old.textB, old.textC, old.textD][e.ink],
-                      }
-                    : e,
-            );
-        for (let i = 2; i < old.count; i++) {
-            if (r.elements.some((e) => e.ink === i)) continue;
-            r.elements.push(
-                element(
-                    `extra-${i}`,
-                    old.composition === "shapes" ? "triangle" : "text",
-                    i === 2 ? old.textC : old.textD,
-                    i,
-                    180 + i * 40,
-                    350 + i * 100,
-                    280,
-                ),
-            );
-        }
-        return r;
-    }
-    if (input.version !== 2 || input.kind !== "riso-studio")
+    if (!isRecord(input) || input.version !== 2 || input.kind !== "riso-studio")
         throw new Error("Choose a riso recipe.");
     if (
         typeof input.title !== "string" ||
@@ -431,7 +294,8 @@ export function parseStudio(input: unknown): Recipe {
         !isColor(input.paper) ||
         !inRange(input.seed, 1, 99999) ||
         !Number.isInteger(input.seed) ||
-        !["plain", "grid", "editorial"].includes(String(input.background))
+        !["plain", "grid"].includes(String(input.background)) ||
+        (input.gridColor !== undefined && !isColor(input.gridColor))
     )
         throw new Error("Invalid print settings.");
     if (
@@ -531,7 +395,7 @@ export function parseStudio(input: unknown): Recipe {
         const determinant = a * d - b * c;
         if (!Number.isFinite(determinant) || determinant === 0) throw new Error("Invalid scale.");
     }
-    return structuredClone(input) as Recipe;
+    return { gridColor: "#86977e", ...structuredClone(input) } as Recipe;
 }
 export const openRecipe = (json: string): Recipe => ({
     ...parseStudio(JSON.parse(json)),

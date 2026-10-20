@@ -14,7 +14,7 @@ const ready = async () => {
 try {
     await page.goto(process.env.RISO_URL || "http://localhost:4180");
     await page.locator(".print-engine canvas[data-ready=true]").waitFor();
-    await page.getByRole("button", { name: "Night shift", exact: true }).click();
+    await page.getByTestId("composition-night").click();
     await ready();
     const plate = page.locator("[data-element=title]");
     const before = await plate.getAttribute("style");
@@ -67,10 +67,10 @@ try {
     await page.getByRole("button", { name: "Delete element", exact: true }).click();
     assert.equal(await page.locator(".element-list button").count(), 7);
     await page.getByRole("button", { name: "Print", exact: true }).click();
-    await page.getByRole("button", { name: "Colour play", exact: true }).click();
+    await page.getByTestId("composition-shapes").click();
     await ready();
     assert.equal(await page.locator("[data-shape]").count(), 6);
-    await page.getByRole("button", { name: "Font play", exact: true }).click();
+    await page.getByTestId("composition-fonts").click();
     await ready();
     assert.equal(await page.locator("[data-element=word-a]").textContent(), "FORM");
     await page.locator('input[type=file][accept=".json"]').setInputFiles({
@@ -78,7 +78,10 @@ try {
         mimeType: "application/json",
         buffer: Buffer.from('{"kind":"broken"}'),
     });
-    await page.getByRole("status").filter({ hasText: "Choose a riso recipe." }).waitFor();
+    await page
+        .locator("[data-sonner-toast]")
+        .filter({ hasText: "Choose a riso recipe." })
+        .waitFor();
     assert.equal(
         await page.locator("[data-element=word-a]").textContent(),
         "FORM",

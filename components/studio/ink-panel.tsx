@@ -20,18 +20,18 @@ export default function InkPanel({ recipe, update }: { recipe: Recipe; update: U
                                 update((r) => ({ ...r, inks: [...p.colors], overlaps: {} }))
                             }
                         >
-                            <span className="flex py-0.75">
+                            <span className="flex rounded-lg overflow-hidden ring-2 ring-foreground/10">
                                 {p.colors.map((c) => (
                                     <i
                                         key={c}
-                                        className="-mr-1.25 size-4.5 rounded-full border border-background max-phone:size-5.5"
+                                        className="size-6 max-phone:size-5.5"
                                         style={{ background: c }}
                                     />
                                 ))}
                             </span>
                             <small
                                 className={clsx(
-                                    "text-2xs",
+                                    "text-xs",
                                     chosen ? "text-accent" : "text-muted-foreground",
                                 )}
                             >
@@ -43,7 +43,7 @@ export default function InkPanel({ recipe, update }: { recipe: Recipe; update: U
             </div>
             <div className="grid grid-cols-2 gap-x-3.5 gap-y-2">
                 {recipe.inks.map((ink, i) => (
-                    <div key={"ABCD"[i]} className="flex items-center gap-1.75 text-xs">
+                    <div key={"ABCD"[i]} className="flex items-center gap-3 text-sm leading-none">
                         <ColorPicker
                             label={`Ink ${"ABCD"[i]} colour`}
                             value={ink}
@@ -55,7 +55,9 @@ export default function InkPanel({ recipe, update }: { recipe: Recipe; update: U
                             }
                         />
                         <span>{"ABCD"[i]}</span>
-                        <span className="text-2xs text-muted-foreground tabular-nums">{ink}</span>
+                        <span className="text-sm text-muted-foreground tabular-nums font-light">
+                            {ink}
+                        </span>
                     </div>
                 ))}
             </div>

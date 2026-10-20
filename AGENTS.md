@@ -4,7 +4,7 @@ Use pnpm. This is an independent Next.js app, not the spike or the YGB site.
 
 Read the relevant Next.js documentation under `node_modules/next/dist/docs` before changing framework behavior. Use webpack for dev and build, matching YGB's CSS HMR setup.
 
-Keep reusable rendering in `components/riso` and `lib/riso`, studio state and validation in `lib/studio.ts`, and UI in `components/studio`. This is one editor and one print engine. Preserve legacy recipe readers, not separate study pages.
+Keep reusable rendering in `components/riso` and `lib/riso`, studio state and validation in `lib/studio.ts`, and UI in `components/studio`. This is one editor and one print engine. Recipes are version 2 only; there are no readers for the spike or study formats.
 
 Ink slots A-D are stable, even when hidden or assigned identical colours. Overlap bitmasks use those slots. Print coordinates and exports are fixed at 900 x 1080. Enforce the 48-element total and 16-element-per-ink limits. Keep DOM transforms, serialized transforms and canvas rasterization consistent. Do not send fonts or artwork to a server.
 

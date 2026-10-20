@@ -15,14 +15,14 @@ const ready = async () => {
 try {
     await page.goto(process.env.RISO_URL || "http://localhost:4180");
     await page.locator(".print-engine canvas[data-ready=true]").waitFor();
-    await page.getByRole("button", { name: "Night shift", exact: true }).click();
+    await page.getByTestId("composition-night").click();
     await ready();
     await page.getByRole("button", { name: "Layers", exact: true }).click();
     await page.locator(".element-list button").first().click();
     await page
         .locator('input[accept=".woff,.woff2,.ttf,.otf"]')
         .setInputFiles("public/fonts/outfit.woff2");
-    await page.getByRole("status").filter({ hasText: "Font added." }).waitFor();
+    await page.locator("[data-sonner-toast]").filter({ hasText: "Font added." }).waitFor();
     await ready();
     let font = await page.getByRole("combobox", { name: "Typeface" }).getAttribute("data-value");
     assert(font.startsWith("custom-"));

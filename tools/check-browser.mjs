@@ -58,7 +58,8 @@ try {
     }
     await page.locator(".print-presets button").first().click();
     await ready();
-    await button("Pull another print").click();
+    await button("Fine tune").click();
+    await button("Shuffle").click();
     await ready();
     assert.notEqual((await pixels()).hash, initial.hash);
     await button("Undo").click();
@@ -74,7 +75,7 @@ try {
         assert.notEqual((await pixels()).hash, initial.hash, `${name} affects image`);
     }
     await button("Soft").click();
-    await button("Night shift").click();
+    await page.getByTestId("composition-night").click();
     await button("Orchid palette").click();
     await ready();
     assert.notEqual((await pixels()).hash, initial.hash);

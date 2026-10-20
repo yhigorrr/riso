@@ -154,7 +154,7 @@ try {
                     (parseFloat(style.height) * Math.hypot(m.c, m.d)) / factor,
                 ];
             });
-            const input = page.getByLabel(label, { exact: true });
+            const input = page.getByRole("textbox", { name: label, exact: true });
             assert.equal(await input.getAttribute("max"), null);
             await input.fill(String(value));
             await input.press("Enter");
