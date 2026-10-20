@@ -40,7 +40,7 @@ export default function Splash({ step }: { step: number }) {
             <AnimatePresence>
                 {!done && (
                     <motion.div
-                        className="fixed inset-0 z-50 grid place-items-center bg-background"
+                        className="fixed inset-0 z-50 grid place-items-center bg-muted"
                         role="status"
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0.5, ease: "easeOut" }}
