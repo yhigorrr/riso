@@ -9,11 +9,11 @@
         "start": "next start",
         "lint": "eslint .",
         "typecheck": "tsc --noEmit",
-        "test": "tsx --test tools/studio.test.ts",
-        "test:browser": "node tools/check-browser.mjs && node tools/check-editor.mjs && node tools/check-features.mjs && node tools/check-transform.mjs && node tools/check-transform-anchors.mjs && node tools/check-canvas.mjs",
+        "test": "tsx --test tests/studio.test.ts",
+        "test:browser": "node tests/smoke.mjs",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
-        "lint:tw": "node tools/check-tw-classes.mjs"
+        "lint:tw": "node scripts/check-tw-classes.mjs"
     },
     "dependencies": {
         "@phosphor-icons/react": "2.1.10",

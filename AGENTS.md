@@ -10,7 +10,7 @@ Ink slots A-D are stable, even when hidden or assigned identical colours. Overla
 
 UI uses Outfit throughout and white/grey surfaces. Orange is `primary` (the main action and brand), lime is `secondary` (secondary actions) and blue is `accent` (selected states, focus and the transform frame). Colours, type sizes, weights and shadows are tokens in the `app/globals.css` `@theme`; components style themselves with Tailwind classes. Detailed controls use progressive disclosure. Maintain keyboard labels and responsive layouts.
 
-Verify with `pnpm test`, `pnpm lint`, and `pnpm build`. Use `tools/check-browser.mjs` for rendering, export, interaction, persistence and mobile checks. Do not commit `.verification` or build output.
+Verify with `pnpm test`, `pnpm lint`, and `pnpm build`. Run `pnpm test:browser` (`tests/smoke.mjs`) against the dev server for rendering, export, interaction, persistence and mobile checks. Do not commit `.verification` or build output.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

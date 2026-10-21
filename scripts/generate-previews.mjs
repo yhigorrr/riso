@@ -19,7 +19,7 @@ try {
     page.on("console", (msg) => {
         if (msg.type() === "error") console.error(msg.text());
     });
-    await page.goto(process.env.RISO_URL || "http://localhost:4180");
+    await page.goto(process.env.RISO_URL || "http://localhost:3000");
     await page.locator(".print-engine canvas[data-ready=true]").waitFor();
     // loading splash covers the artboard until it leaves
     await page

@@ -40,9 +40,9 @@ pnpm lint
 pnpm build
 ```
 
-Start the dev server on port 4180, then `pnpm test:browser` (or set `RISO_URL`). Install Chromium with `pnpm exec playwright install chromium` if needed. Tests cover all compositions, controls, exports, persistence, editing and 320-1920px layouts. Screenshots and exports go to ignored `.verification/`.
+With the dev server on port 3000, run `pnpm test:browser` (or set `RISO_URL`). Install Chromium with `pnpm exec playwright install chromium` if needed. The smoke check covers presets, finishes, canvas editing, layers, persistence, exports, imports and phone/desktop layouts. Screenshots and exports go to ignored `.verification/`.
 
-`node tools/generate-previews.mjs` regenerates the composition thumbnails using the actual shared renderer. Run it after changing default artwork or textures.
+`node scripts/generate-previews.mjs` regenerates the composition thumbnails using the actual shared renderer. Run it after changing default artwork or textures.
 
 pnpm retains YGB's minimum package age and no-trust-downgrade policy.
 

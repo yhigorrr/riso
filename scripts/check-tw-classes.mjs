@@ -1,5 +1,5 @@
 // Flags Tailwind classes with a canonical v4 spelling (what IntelliSense squiggles). --fix rewrites them.
-// Usage: node tools/check-tw-classes.mjs [--fix] [--css app/globals.css] [extra dirs...]
+// Usage: node scripts/check-tw-classes.mjs [--fix] [--css app/globals.css] [extra dirs...]
 import { readFileSync, readdirSync, statSync, writeFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
