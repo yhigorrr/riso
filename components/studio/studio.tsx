@@ -201,6 +201,61 @@ export default function Studio({ onLoadStep }: { onLoadStep: (step: number) => v
         el.addEventListener("wheel", wheel, { passive: false });
         return () => el.removeEventListener("wheel", wheel);
     }, [changeZoom]);
+    // Pinch zoom
+    useEffect(() => {
+        const el = well.current!;
+        let pinch: { distance: number; zoom: number } | null = null;
+        const measure = (touches: TouchList) => {
+            const [a, b] = [touches[0], touches[1]];
+            return {
+                distance: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY),
+                x: (a.clientX + b.clientX) / 2,
+                y: (a.clientY + b.clientY) / 2,
+            };
+        };
+        const touchstart = (event: TouchEvent) => {
+            if (event.touches.length !== 2) return;
+            zoomAnimation.current?.stop();
+            const { distance, x, y } = measure(event.touches);
+            const paper = zoomFrame.current!.getBoundingClientRect();
+            pinch = { distance, zoom: zoomValue.get() };
+            zoomAnchor.current = {
+                x,
+                y,
+                paperX: (x - paper.left) / paper.width,
+                paperY: (y - paper.top) / paper.height,
+            };
+        };
+        const touchmove = (event: TouchEvent) => {
+            if (!pinch || event.touches.length < 2) return;
+            if (event.cancelable) event.preventDefault();
+            const { distance, x, y } = measure(event.touches);
+            const next = Math.max(0.25, Math.min(3, (pinch.zoom * distance) / pinch.distance));
+            zoomAnchor.current = { ...zoomAnchor.current!, x, y };
+            if (next === zoomValue.get()) applyZoom();
+            else zoomValue.set(next);
+        };
+        const touchend = (event: TouchEvent) => {
+            if (!pinch || event.touches.length > 1) return;
+            pinch = null;
+            const next = zoomValue.get();
+            zoomTarget.current = next;
+            zoomFrame.current!.dataset.target = String(next);
+            zoomAnchor.current = null;
+            startTransition(() => setZoom(next));
+            setCommittedZoom(next);
+        };
+        el.addEventListener("touchstart", touchstart);
+        el.addEventListener("touchmove", touchmove, { passive: false });
+        el.addEventListener("touchend", touchend);
+        el.addEventListener("touchcancel", touchend);
+        return () => {
+            el.removeEventListener("touchstart", touchstart);
+            el.removeEventListener("touchmove", touchmove);
+            el.removeEventListener("touchend", touchend);
+            el.removeEventListener("touchcancel", touchend);
+        };
+    }, [zoomValue, applyZoom]);
     // History shortcuts
     useEffect(() => {
         const keydown = (event: KeyboardEvent) => {
@@ -489,6 +544,7 @@ export default function Studio({ onLoadStep }: { onLoadStep: (step: number) => v
                         className="relative m-2 mr-0 flex min-h-0 min-w-0 flex-col rounded-3xl bg-muted in-data-[layout=tile]:m-0 in-data-[layout=tile]:rounded-none in-data-[layout=dialog]:right-(--inspector-w)! duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] in-data-embed:transition-[right,margin,border-radius] max-phone:m-0 max-phone:h-[calc(100dvh-16px)] select-none"
                         aria-label="Artwork"
                         onPointerDown={(event) => {
+                            if (!event.isPrimary) return;
                             const hit = event.target as HTMLElement;
                             if (!hit.closest(".artboard, button, a, input, select, label"))
                                 select(null);
@@ -513,7 +569,7 @@ export default function Studio({ onLoadStep }: { onLoadStep: (step: number) => v
                             {tools(false)}
                         </div>
                         <div
-                            className="canvas-well block min-h-0 flex-1 overflow-auto overscroll-contain px-6 py-16 [overflow-anchor:none] max-phone:px-4 max-phone:py-8"
+                            className="canvas-well block min-h-0 flex-1 touch-pan-x touch-pan-y overflow-auto overscroll-contain px-6 py-16 [overflow-anchor:none] max-phone:px-4 max-phone:py-8"
                             ref={well}
                         >
                             <div className="grid min-h-full w-max min-w-full place-items-center">
@@ -633,7 +689,7 @@ export default function Studio({ onLoadStep }: { onLoadStep: (step: number) => v
                                     key="scrim"
                                     type="button"
                                     aria-label="Close controls"
-                                    className="fixed inset-0 z-2 cursor-default active:transform-none"
+                                    className="fixed inset-0 z-2 cursor-default touch-none active:transform-none"
                                     onClick={() => setDrawerOpen(false)}
                                 />
                             )}
@@ -664,7 +720,7 @@ export default function Studio({ onLoadStep }: { onLoadStep: (step: number) => v
                                     >
                                         <span className="h-1 w-9 rounded-full bg-border" />
                                     </div>
-                                    <div className="flex min-h-0 flex-col overflow-x-hidden overflow-y-auto px-(--inspector-pad)">
+                                    <div className="flex min-h-0 flex-col overflow-x-hidden overflow-y-auto overscroll-contain px-(--inspector-pad)">
                                         {controls}
                                     </div>
                                 </motion.aside>

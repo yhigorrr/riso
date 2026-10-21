@@ -151,6 +151,18 @@ function Stage({
     };
     const start = (event: React.MouseEvent | React.TouchEvent) => {
         const hit = event.target as HTMLElement;
+        if ("touches" in event && event.touches.length > 1) {
+            // second finger pinches the canvas
+            moveable.current?.stopDrag();
+            setHeld(null);
+            press.current = null;
+            const element = recipe.elements.find((e) => e.id === selected);
+            const node = host.current?.querySelector<HTMLElement>(`[data-element="${selected}"]`);
+            if (node && element) node.style.transform = place(element).transform!;
+            moveable.current?.updateRect();
+            printRef.current?.reprint();
+            return;
+        }
         if (hit.closest(".moveable-control-box, .canvas-text-input")) return;
         textInput.current?.blur();
         const point = "touches" in event ? event.touches[0] : event;

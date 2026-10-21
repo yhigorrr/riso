@@ -159,6 +159,9 @@
         background: var(--color-accent);
         color: var(--color-background);
     }
+    html {
+        overscroll-behavior: none;
+    }
     body {
         font-size: var(--text-base);
         color: var(--color-foreground);
