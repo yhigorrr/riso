@@ -20,6 +20,7 @@ import {
 } from "motion/react";
 import Link from "next/link";
 import { toast } from "sonner";
+import posthog from "posthog-js";
 import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react/dist/csr/ArrowCounterClockwise";
 import { ArrowClockwiseIcon } from "@phosphor-icons/react/dist/csr/ArrowClockwise";
 import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/csr/DownloadSimple";
@@ -391,6 +392,7 @@ export default function Studio({ onLoadStep }: { onLoadStep: (step: number) => v
                 download(blob, `riso-${recipe.seed}${format === "Texture" ? "-texture" : ""}.png`);
             }
             toast("Print downloaded.");
+            if (posthog.__loaded) posthog.capture("export", { format });
         } catch (e) {
             toast.error(e instanceof Error ? e.message : "Could not export print.");
         } finally {
