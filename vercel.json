@@ -1,0 +1,4 @@
+{
+    "$schema": "https://openapi.vercel.sh/vercel.json",
+    "installCommand": "git config --global url.\"https://yhigorrr:${GITHUB_TOKEN}@github.com/\".insteadOf \"https://github.com/\" && pnpm up ygb-kit"
+}

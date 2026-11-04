@@ -1,5 +1,6 @@
 import Script from "next/script";
 import type { Metadata } from "next";
+import { TouchVisualiser } from "ygb-kit/touch-visualiser";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -20,6 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     crossOrigin=""
                 />
                 {children}
+                <TouchVisualiser />
                 <Script src="https://www.yhigorrr.xyz/play/embed.js" strategy="beforeInteractive" />
             </body>
         </html>

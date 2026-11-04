@@ -4,7 +4,7 @@
     "private": true,
     "packageManager": "pnpm@10.34.6",
     "scripts": {
-        "dev": "next dev --webpack",
+        "dev": "ygb-kit live && next dev --webpack",
         "build": "next build --webpack",
         "start": "next start",
         "lint": "eslint .",
@@ -20,13 +20,14 @@
         "@radix-ui/react-select": "^2.3.8",
         "clsx": "^2.1.1",
         "motion": "^13.4.6",
-        "next": "^16.3.1",
+        "next": "^16.4.2",
         "posthog-js": "^1.438.9",
         "react": "^19.2.8",
         "react-aria-components": "^1.22.1",
         "react-dom": "^19.2.8",
         "react-moveable": "^0.56.0",
-        "sonner": "^2.0.8"
+        "sonner": "^2.0.8",
+        "ygb-kit": "git+https://github.com/yhigorrr/ygb-kit.git"
     },
     "devDependencies": {
         "@playwright/test": "^1.58.2",
@@ -35,7 +36,7 @@
         "@types/react": "^19",
         "@types/react-dom": "^19",
         "eslint": "^9",
-        "eslint-config-next": "^16.3.1",
+        "eslint-config-next": "^16.4.2",
         "prettier": "^3.9.10",
         "tailwindcss": "^4.3.0",
         "tsx": "^4.20.0",

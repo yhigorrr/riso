@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
+import { withKit } from "ygb-kit/next";
 
 const config: NextConfig = {
     devIndicators: false,
+    allowedDevOrigins: ["100.81.241.73"],
     // PostHog proxy
     async rewrites() {
         return [
@@ -11,4 +13,4 @@ const config: NextConfig = {
     },
     skipTrailingSlashRedirect: true,
 };
-export default config;
+export default withKit(config);
