@@ -40,12 +40,13 @@ export default function Splash({ step }: { step: number }) {
             <AnimatePresence>
                 {!done && (
                     <motion.div
-                        className="fixed inset-0 z-50 grid place-items-center bg-muted"
+                        className="fixed inset-0 z-50 grid bg-muted max-phone:bg-background max-phone:p-2 max-phone:in-data-embed:bg-muted max-phone:in-data-embed:p-0"
                         role="status"
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0.5, ease: "easeOut" }}
                     >
-                        <div className="flex flex-col items-center gap-6">
+                        {/* Phone: the studio's frame and panel */}
+                        <div className="flex flex-col items-center justify-center gap-6 max-phone:rounded-3xl max-phone:bg-muted max-phone:in-data-embed:rounded-none">
                             <div className="text-display">
                                 <Wordmark
                                     progress={shown / (STEPS.length - 1)}
