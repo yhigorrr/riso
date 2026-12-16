@@ -7,12 +7,6 @@
     font-display: swap;
 }
 @font-face {
-    font-family: "Noto Sans HK";
-    src: url("/fonts/noto-sans-hk.woff2") format("woff2");
-    font-weight: 900;
-    font-display: swap;
-}
-@font-face {
     font-family: "Cooper Black";
     src: url("/fonts/cooper-black.woff2") format("woff2");
     font-weight: 100 900;
@@ -37,14 +31,20 @@
     font-display: swap;
 }
 @font-face {
-    font-family: "Noto Serif TC";
-    src: url("/fonts/noto-serif-tc.woff2") format("woff2");
+    font-family: "Getai Grotesk";
+    src: url("/fonts/getai-grotesk-black.otf") format("opentype");
     font-weight: 100 900;
     font-display: swap;
 }
 @font-face {
-    font-family: "Shijuef";
-    src: url("/fonts/shijuef.woff2") format("woff2");
+    font-family: "Sinistre";
+    src: url("/fonts/sinistre-bold.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Sprat Extended";
+    src: url("/fonts/sprat-extended-black.woff2") format("woff2");
     font-weight: 100 900;
     font-display: swap;
 }

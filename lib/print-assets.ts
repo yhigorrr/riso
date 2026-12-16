@@ -6,9 +6,9 @@ export const typefaces: Record<string, { label: string; family: string }> = {
     mazius: { label: "Mazius Display", family: "'Mazius Display', serif" },
     gotico: { label: "Gotico Antiqua", family: "'Gotico Antiqua', serif" },
     picnic: { label: "PicNic", family: "PicNic, sans-serif" },
-    noto: { label: "Noto Sans HK", family: "'Noto Sans HK', sans-serif" },
-    "serif-tc": { label: "Noto Serif TC", family: "'Noto Serif TC', 'Noto Sans HK', serif" },
-    shijuef: { label: "Shijuef", family: "Shijuef, 'Noto Sans HK', sans-serif" },
+    getai: { label: "Getai Grotesk", family: "'Getai Grotesk', sans-serif" },
+    sinistre: { label: "Sinistre", family: "Sinistre, serif" },
+    sprat: { label: "Sprat Extended", family: "'Sprat Extended', serif" },
 };
 export function backgroundUrl(recipe: Pick<Recipe, "paper" | "background" | "gridColor">) {
     const grid =
