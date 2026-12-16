@@ -1,4 +1,5 @@
 "use client";
+import clsx from "clsx";
 import {
     startTransition,
     useCallback,
@@ -46,6 +47,7 @@ import { backgroundUrl, loadRecipeFonts } from "@/lib/print-assets";
 import { asDataURL, download } from "@/lib/download";
 
 const MOBILE = "(width < 768px)";
+const MAX_ZOOM = 5;
 const TAB_SWAP = {
     enter: (direction: number) => ({ opacity: 0, x: direction * 16 }),
     center: { opacity: 1, x: 0 },
@@ -147,7 +149,7 @@ export default function Studio({ onLoadStep }: { onLoadStep: (step: number) => v
     useEffect(() => () => zoomAnimation.current?.stop(), []);
     const changeZoom = useCallback(
         (next: number, point?: { x: number; y: number }) => {
-            next = Math.max(0.25, Math.min(3, next));
+            next = Math.max(0.25, Math.min(MAX_ZOOM, next));
             if (next === zoomTarget.current) return;
             const el = well.current!;
             const viewport = el.getBoundingClientRect();
@@ -231,7 +233,10 @@ export default function Studio({ onLoadStep }: { onLoadStep: (step: number) => v
             if (!pinch || event.touches.length < 2) return;
             if (event.cancelable) event.preventDefault();
             const { distance, x, y } = measure(event.touches);
-            const next = Math.max(0.25, Math.min(3, (pinch.zoom * distance) / pinch.distance));
+            const next = Math.max(
+                0.25,
+                Math.min(MAX_ZOOM, (pinch.zoom * distance) / pinch.distance),
+            );
             zoomAnchor.current = { ...zoomAnchor.current!, x, y };
             if (next === zoomValue.get()) applyZoom();
             else zoomValue.set(next);
@@ -257,6 +262,50 @@ export default function Studio({ onLoadStep }: { onLoadStep: (step: number) => v
             el.removeEventListener("touchcancel", touchend);
         };
     }, [zoomValue, applyZoom]);
+    // Space pan
+    const [pan, setPan] = useState<"held" | "drag" | null>(null);
+    const spaceDown = useRef(false);
+    const panStart = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
+    useEffect(() => {
+        const keydown = (event: KeyboardEvent) => {
+            if (event.code !== "Space" || event.ctrlKey || event.metaKey || event.altKey) return;
+            const target = event.target;
+            if (
+                target instanceof HTMLElement &&
+                (target.isContentEditable || target.closest("input, textarea, select"))
+            )
+                return;
+            if (!spaceDown.current && !well.current!.matches(":hover")) return;
+            event.preventDefault();
+            if (spaceDown.current) return;
+            spaceDown.current = true;
+            setPan((pan) => pan ?? "held");
+        };
+        const keyup = (event: KeyboardEvent) => {
+            if (event.code !== "Space" || !spaceDown.current) return;
+            event.preventDefault();
+            spaceDown.current = false;
+            if (!panStart.current) setPan(null);
+        };
+        const blur = () => {
+            spaceDown.current = false;
+            panStart.current = null;
+            setPan(null);
+        };
+        window.addEventListener("keydown", keydown);
+        window.addEventListener("keyup", keyup);
+        window.addEventListener("blur", blur);
+        return () => {
+            window.removeEventListener("keydown", keydown);
+            window.removeEventListener("keyup", keyup);
+            window.removeEventListener("blur", blur);
+        };
+    }, []);
+    const endPan = () => {
+        if (!panStart.current) return;
+        panStart.current = null;
+        setPan(spaceDown.current ? "held" : null);
+    };
     // History shortcuts
     useEffect(() => {
         const keydown = (event: KeyboardEvent) => {
@@ -284,7 +333,6 @@ export default function Studio({ onLoadStep }: { onLoadStep: (step: number) => v
     const [fontsReady, setFontsReady] = useState(false);
     const [printed, setPrinted] = useState(false);
     const settled = useRef(false);
-    // only a print made after fonts and images count
     const onPrint = useCallback(() => {
         if (settled.current) setPrinted(true);
     }, []);
@@ -571,10 +619,43 @@ export default function Studio({ onLoadStep }: { onLoadStep: (step: number) => v
                             {tools(false)}
                         </div>
                         <div
-                            className="canvas-well block min-h-0 flex-1 touch-pan-x touch-pan-y overflow-auto overscroll-contain px-6 py-16 [overflow-anchor:none] max-phone:px-4 max-phone:py-8"
+                            className={clsx(
+                                "canvas-well block min-h-0 flex-1 rounded-[inherit] touch-pan-x touch-pan-y overflow-auto overscroll-contain px-6 py-16 [overflow-anchor:none] max-phone:px-4 max-phone:py-8",
+                                pan === "held" && "cursor-grab",
+                                pan === "drag" && "cursor-grabbing",
+                            )}
                             ref={well}
+                            onPointerDown={(event) => {
+                                if (!spaceDown.current || !event.isPrimary || event.button !== 0)
+                                    return;
+                                event.preventDefault();
+                                event.stopPropagation();
+                                const el = event.currentTarget;
+                                el.setPointerCapture(event.pointerId);
+                                panStart.current = {
+                                    x: event.clientX,
+                                    y: event.clientY,
+                                    left: el.scrollLeft,
+                                    top: el.scrollTop,
+                                };
+                                setPan("drag");
+                            }}
+                            onPointerMove={(event) => {
+                                const start = panStart.current;
+                                if (!start) return;
+                                const el = event.currentTarget;
+                                el.scrollLeft = start.left - (event.clientX - start.x);
+                                el.scrollTop = start.top - (event.clientY - start.y);
+                            }}
+                            onPointerUp={endPan}
+                            onLostPointerCapture={endPan}
                         >
-                            <div className="grid min-h-full w-max min-w-full place-items-center">
+                            <div
+                                className={clsx(
+                                    "grid min-h-full w-max min-w-full place-items-center px-[50%] max-phone:px-0",
+                                    pan && "pointer-events-none",
+                                )}
+                            >
                                 <div className="zoom-frame" ref={zoomFrame}>
                                     <div className="w-max origin-top-left">
                                         <Stage
@@ -657,7 +738,7 @@ export default function Studio({ onLoadStep }: { onLoadStep: (step: number) => v
                                 <IconButton
                                     label="Zoom in"
                                     above
-                                    disabled={zoom >= 3}
+                                    disabled={zoom >= MAX_ZOOM}
                                     onClick={() => changeZoom(zoomTarget.current + 0.25)}
                                 >
                                     <PlusIcon size={16} />
@@ -715,7 +796,7 @@ export default function Studio({ onLoadStep }: { onLoadStep: (step: number) => v
                                             setDrawerOpen(false);
                                     }}
                                 >
-                                    {/* drag handle */}
+                                    {/* Drag handle */}
                                     <div
                                         className="flex shrink-0 cursor-grab touch-none justify-center pt-2.5 pb-1"
                                         onPointerDown={(event) => drawerDrag.start(event)}
