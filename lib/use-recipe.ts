@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { makeRecipe, openRecipe, type Recipe } from "@/lib/studio";
+import { randomId } from "@/lib/id";
 
 const STORAGE = "riso-studio-v2";
 
@@ -18,9 +19,7 @@ export function useRecipe() {
             const saved =
                 typeof window === "undefined" ? null : window.localStorage.getItem(STORAGE);
             if (saved) present = openRecipe(saved);
-        } catch {
-            /* stale or unavailable draft */
-        }
+        } catch {}
         return { past: [], present, future: [] };
     });
     useEffect(() => {
@@ -39,11 +38,11 @@ export function useRecipe() {
         }, 350);
         return () => clearTimeout(timer);
     }, [history.present]);
-    // Updates sharing a merge key make one undo step; a held pointer is one key
+    // Undo merging
     const lastMerge = useRef<string>(undefined);
     const pointer = useRef<string>(undefined);
     useEffect(() => {
-        const press = () => (pointer.current = crypto.randomUUID());
+        const press = () => (pointer.current = randomId());
         const release = () => setTimeout(() => (pointer.current = undefined));
         window.addEventListener("pointerdown", press, true);
         window.addEventListener("pointerup", release, true);

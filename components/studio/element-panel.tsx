@@ -6,6 +6,7 @@ import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
 import clsx from "clsx";
 import { element, formNames, type Element, type Form, type Recipe } from "@/lib/studio";
 import { loadRecipeFonts, typefaces } from "@/lib/print-assets";
+import { randomId } from "@/lib/id";
 import {
     Advanced,
     ControlSection,
@@ -83,7 +84,7 @@ export default function ElementPanel({
     };
     const add = () => {
         const e = element(
-            crypto.randomUUID(),
+            randomId(),
             form,
             "TYPE",
             [0, 1, 2, 3].find((i) => inkCount(i) < 16) ?? 0,
@@ -106,7 +107,7 @@ export default function ElementPanel({
                 reader.readAsDataURL(file);
             });
             const font = {
-                id: `custom-${crypto.randomUUID()}`,
+                id: `custom-${randomId()}`,
                 name: file.name,
                 data,
             };
@@ -126,7 +127,7 @@ export default function ElementPanel({
     }
     return (
         <>
-            <ControlSection title="Layers" index={`${recipe.elements.length} / 48`}>
+            <ControlSection title="Layers">
                 <div className="element-list flex flex-col gap-0.75">
                     {recipe.elements.map((e) => (
                         <button
@@ -183,7 +184,7 @@ export default function ElementPanel({
                                     const [a, b, c, d, x, y] = active.matrix;
                                     const copy: Element = {
                                         ...active,
-                                        id: crypto.randomUUID(),
+                                        id: randomId(),
                                         matrix: [a, b, c, d, x + 20, y + 20],
                                     };
                                     update((r) => ({ ...r, elements: [...r.elements, copy] }));
