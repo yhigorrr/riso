@@ -30,7 +30,7 @@ import { EyeIcon } from "@phosphor-icons/react/dist/csr/Eye";
 import { CopyIcon } from "@phosphor-icons/react/dist/csr/Copy";
 import { MinusIcon } from "@phosphor-icons/react/dist/csr/Minus";
 import { PlusIcon } from "@phosphor-icons/react/dist/csr/Plus";
-import type { PrintHandle } from "@/components/riso/overprint";
+import type { PrintHandle } from "riso-ink";
 import Stage from "./stage";
 import Wordmark from "./wordmark";
 import CompositionPanel from "./composition-panel";

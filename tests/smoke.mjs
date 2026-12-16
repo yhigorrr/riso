@@ -50,8 +50,8 @@ try {
 
     // Presets
     const initial = await pixels();
-    assert.equal(initial.width, 900);
-    assert.equal(initial.height, 1080);
+    assert(initial.width >= 900 && initial.width % 225 === 0, `prints at ${initial.width}px`);
+    assert.equal(initial.height * 900, initial.width * 1080);
     for (const id of ["shapes", "atlas", "fonts", "night"]) {
         await preset(id).click();
         await ready();

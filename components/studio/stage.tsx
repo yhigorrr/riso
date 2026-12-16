@@ -1,12 +1,10 @@
 "use client";
-import { memo, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import Image from "next/image";
 import clsx from "clsx";
-import Moveable from "react-moveable";
-import TransformFrame from "@/components/riso/transform-frame";
-import { transformAbles } from "@/lib/riso/transform-badge";
-import Overprint, { Plate, type PrintHandle } from "@/components/riso/overprint";
+import Moveable, { type Able, type MoveableManagerInterface } from "react-moveable";
+import { Ink, Print, SelectionBox, type PrintHandle } from "riso-ink";
 import {
     BLOCK,
     RING,
@@ -39,6 +37,38 @@ const NUDGE: Partial<Record<string, [number, number]>> = {
     ArrowRight: [1, 0],
     ArrowUp: [0, -1],
     ArrowDown: [0, 1],
+};
+const rotateCursor = (turn: number) =>
+    `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'><g transform='rotate(${turn} 12 12)' fill='none' stroke-linecap='round' stroke-linejoin='round'><path d='M6 7A11 11 0 0 1 17 18M9 4L6 7L9 10M14 15L17 18L20 15' stroke='#fff' stroke-width='4'/><path d='M6 7A11 11 0 0 1 17 18M9 4L6 7L9 10M14 15L17 18L20 15' stroke='#000' stroke-width='1.5'/></g></svg>`)}") 12 12, alias`;
+
+const Frame: Able<{ frame?: boolean; badge?: string }> = {
+    name: "frame",
+    props: ["frame", "badge"],
+    events: [],
+    render(moveable: MoveableManagerInterface<{ badge?: string }>) {
+        const corners = moveable.getState().renderPoses;
+        return [
+            <SelectionBox
+                key="frame"
+                corners={corners}
+                color="var(--color-accent)"
+                square={10}
+                punch={2}
+                badge={moveable.props.badge}
+                badgeColor="var(--color-primary)"
+                glyphColor="var(--color-primary-foreground)"
+                glyphClassName="text-sm font-semibold"
+            />,
+            <div
+                key="centre"
+                aria-hidden
+                className="pointer-events-none absolute top-0 left-0 size-3 crosshair"
+                style={{
+                    transform: `translate(${(corners[0][0] + corners[3][0]) / 2}px,${(corners[0][1] + corners[3][1]) / 2}px) translate(-50%,-50%)`,
+                }}
+            />,
+        ];
+    },
 };
 
 function Stage({
@@ -78,7 +108,6 @@ function Stage({
         }
     }, [editing]);
     const moveable = useRef<Moveable>(null);
-    const filter = `riso-transform-${useId().replace(/[^\w-]/g, "")}`;
     const [held, setHeld] = useState<string | null>(null);
     const press = useRef<HTMLElement[] | null>(null);
     const scaling = useRef<{
@@ -152,7 +181,7 @@ function Stage({
     const start = (event: React.MouseEvent | React.TouchEvent) => {
         const hit = event.target as HTMLElement;
         if ("touches" in event && event.touches.length > 1) {
-            // second finger pinches the canvas
+            // Pinch
             moveable.current?.stopDrag();
             setHeld(null);
             press.current = null;
@@ -176,7 +205,6 @@ function Stage({
         press.current = current ? hits : null;
         const editor = moveable.current;
         if (element && element !== target && editor) {
-            // retarget, then forward the press
             const ready = editor.waitToChangeTarget();
             setTarget(element);
             void ready.then(() => editor.dragStart(event.nativeEvent, element));
@@ -188,7 +216,7 @@ function Stage({
     return (
         <div
             className={clsx(
-                "artboard relative isolate aspect-5/6 shrink-0 shadow-artboard",
+                "artboard relative isolate aspect-5/6 shrink-0 shadow-artboard outline-none",
                 grid && "after:pointer-events-none after:absolute after:inset-0 after:print-grid",
             )}
             ref={host}
@@ -248,11 +276,12 @@ function Stage({
                 alt=""
                 className="pointer-events-none absolute inset-0 size-full"
             />
-            <Overprint
+            <Print
                 ref={printRef}
                 onPrint={onPrint}
                 className="print-engine absolute inset-0 overflow-hidden"
-                ink={
+                sheet={[900, 1080]}
+                texture={
                     clean
                         ? {
                               ...recipe.texture,
@@ -266,17 +295,15 @@ function Stage({
                           }
                         : recipe.texture
                 }
-                overlapModel={recipe.model}
-                overlaps={recipe.overlaps}
                 seed={recipe.seed}
             >
                 {recipe.elements
                     .filter((e) => view === null || e.ink === view)
                     .map((element) => (
-                        <Plate
+                        <Ink
                             key={element.id}
                             id={element.id}
-                            inkIndex={element.ink}
+                            slot={element.ink}
                             coverage={element.id === editing?.id ? 0 : element.coverage}
                             color={recipe.inks[element.ink]}
                             density={clean ? 100 : recipe.densities[element.ink]}
@@ -284,9 +311,9 @@ function Stage({
                             style={place(element)}
                         >
                             {element.text}
-                        </Plate>
+                        </Ink>
                     ))}
-            </Overprint>
+            </Print>
             {editing && recipe.elements.some((e) => e.id === editing.id) && (
                 <input
                     key={editing.id}
@@ -322,16 +349,24 @@ function Stage({
                     }}
                 />
             )}
-            <TransformFrame id={filter} held={held} />
+            <style>
+                {["ne", "se", "sw", "nw"]
+                    .map(
+                        (corner, i) =>
+                            `.riso-box.riso-box .moveable-around-control[data-direction="${corner}"] { cursor:${rotateCursor(i * 90)}; }`,
+                    )
+                    .join("\n")}
+            </style>
+            {held && <style>{`html * { cursor:${held} !important; }`}</style>}
             <Moveable
                 ref={moveable}
                 target={editing ? null : target}
                 flushSync={flushSync}
                 className="riso-box"
-                ables={transformAbles}
+                ables={[Frame]}
                 props={{
+                    frame: true,
                     badge: target ? "ABCD"[Number(target.dataset.ink)] : "",
-                    filter,
                 }}
                 draggable
                 scalable
@@ -391,7 +426,6 @@ function Stage({
                 }}
                 onScale={(e) => {
                     if (Math.abs(e.scale[0]) < 0.1 || Math.abs(e.scale[1]) < 0.1) return;
-                    // keeps the opposite corner fixed
                     e.target.style.transform = e.afterTransform;
                     printRef.current?.reprint();
                 }}
