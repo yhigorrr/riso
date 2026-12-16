@@ -1,49 +1,66 @@
-# riso-web
+# Riso
 
-A local-first risograph playground using Next.js 16, React 19, TypeScript, Tailwind 4 and pnpm. No account, backend, API key or remote fonts.
+[![Checks](https://github.com/yhigorrr/riso/actions/workflows/checks.yml/badge.svg)](https://github.com/yhigorrr/riso/actions/workflows/checks.yml)
+
+A risograph studio in the browser: set type and shapes on up to four ink plates, then print
+them with grain, overlap and misregistration. Live at
+[riso.yhigorrr.xyz](https://riso.yhigorrr.xyz).
+
+![The studio on desktop](.github/readme/riso-readme-01-studio-desktop.webp)
 
 ## Run
+
+Needs Node 20.9 or later, pnpm 10 (`corepack enable`) and a browser with WebGL2.
 
 ```sh
 pnpm install
 pnpm dev
 ```
 
-For production: `pnpm build`, then `pnpm start`. This pass is local only; nothing has been deployed.
+Then open http://localhost:3000. `pnpm test`, `pnpm lint` and `pnpm build` check the code;
+`pnpm test:browser` drives the running studio in Chromium.
 
-## One editor
+## How the effect works
 
-The four starting compositions, text, shapes, inks and finishes all use the same recipe model, controls and WebGL2 renderer. There are no separate development-study interfaces.
+A risograph prints one colour at a time. Each ink has its own drum and stencil, and the sheet
+runs through the machine once per colour. The studio keeps that model: every element belongs
+to one of four ink slots, A to D, and each slot is drawn to its own plate, a mask of where that
+ink lands.
 
-- Shapes, Atlas, Fonts and Night.
-- Four stable ink slots with Multiply mixing and per-element coverage.
-- Soft grain, fine grain, dry, wet and halftone finishes, with grain scale, mottling, chips, edge bleed and overprint controls.
-- Text, local font uploads, weight, nine element types, coverage, rotation, direct drag/scale and keyboard nudging. The riso-styled frame preserves YGB's punched handles, ink badge, corner rotation, modifier scaling and ink-aware selection. Up to 48 elements, with 16 per ink.
-- Plain and grid backgrounds; clean comparison and isolated ink previews.
-- Undo/redo, local drafts and validated shareable recipes.
+The plates meet on the GPU by multiplication. Each ink darkens the page by its own colour
+wherever it covers, so yellow over blue gives green and two inks always make something darker
+than either, as translucent riso ink does on paper.
 
-PNG exports and texture alpha masks are always 900 x 1080, independent of screen size. SVG exports embed the rendered print and recipe metadata: they preserve appearance, but are not editable vector lettering. Use the JSON recipe to continue editing. Preview isolation and clean comparison apply to image exports. Guide grids and selection handles do not export.
+The paper never lands in exactly the same place twice, so each plate carries its own small
+offset and rotation about the centre of the sheet. Every element on that ink moves with it:
 
-Custom fonts remain on the device and are embedded in recipes. Large font recipes may exceed browser storage; the editor reports this and still allows recipe download. WebGL2 is required for textured rendering and image export; without it, live multiplied text/shapes remain visible.
-
-## Structure
-
-`components/studio` owns the interface and editor. `lib/studio.ts` defines the versioned recipe, validation and compositions. `components/riso/overprint.tsx` and `lib/riso/shader.ts` form the shared print engine, ported from YGB and extended with the earlier Type and Overprint treatments. `lib/print-assets.ts` supplies shared backgrounds and local font loading.
-
-The UI follows YGB's Outfit type, mono labels, white/grey surfaces and blue/orange/lime accents, with progressive disclosure informed by YGB Kit. It does not depend on the private kit package. Fonts are bundled under OFL licences in `public/fonts`. YGB and the source spike remain untouched.
-
-## Verify
-
-```sh
-pnpm test
-pnpm lint
-pnpm build
+```ts
+const registration = (ink: number) => {
+    const r = recipe.registration[ink];
+    return new DOMMatrix()
+        .translate(450 + r.x, 540 + r.y)
+        .rotate(r.rotation)
+        .translate(-450, -540);
+};
 ```
 
-With the dev server on port 3000, run `pnpm test:browser` (or set `RISO_URL`). Install Chromium with `pnpm exec playwright install chromium` if needed. The smoke check covers presets, finishes, canvas editing, layers, persistence, exports, imports and phone/desktop layouts. Screenshots and exports go to ignored `.verification/`.
+Ink also doesn't take evenly. In the [engine](https://github.com/yhigorrr/riso-ink)'s
+shader, each plate's edge is pushed about by soft noise (the bleed), then its coverage is
+broken up by a fine speckle, a slow cloud across the sheet and the odd chip where no ink took.
+The noise is seeded, so a recipe prints the same sheet every time, and it is measured in print
+pixels, so the grain keeps its size when an element is scaled. Prints export at 900 x 1080.
 
-`node scripts/generate-previews.mjs` regenerates the composition thumbnails using the actual shared renderer. Run it after changing default artwork or textures.
+## How this was built
 
-pnpm retains YGB's minimum package age and no-trust-downgrade policy.
+This was actually my first vibe coding project. All I said was "I want a riso studio". Not the best experience, and very quickly I figured out that vibe coding, even now, needs a little more edge. A perspective, an angle or some sort of guidance.
 
-See `PORT_AUDIT.md` for the source comparison, restored details, and the remaining editable-SVG export gap.
+As I was playing about, what I really got down into was the vibe of the effect. I studied lots of ref images as well as borrowing from my own design approaches: how textures work, the nuances of how they appear in analogue compared to digital, and how to recreate those details on a screen. It also took researching how Riso actually works, and through lots of iterations I found that the best approach was to recreate how the colours layer in real life - one plate per ink, printed over each other.
+
+I took creative liberty with the final touches, like the grains, the noises and such.
+
+Built with Claude Code, working to the rules in [AGENTS.md](AGENTS.md).
+
+## Licence
+
+Code under the [MIT licence](LICENSE). The fonts in `public/fonts` keep their own licences,
+included beside each file.
