@@ -45,12 +45,10 @@ const REVEAL_ITEM: Variants = {
 
 export function ControlSection({
     title,
-    index,
     actions,
     children,
 }: {
     title: string;
-    index?: string;
     actions?: ReactNode;
     children: ReactNode;
 }) {
@@ -451,7 +449,6 @@ export function Select<T extends string>({
                 aria-label={label}
                 data-value={value}
             >
-                {/* stacked labels size the trigger */}
                 <span className="grid">
                     {options.map((option) => (
                         <span

@@ -61,16 +61,15 @@
     --font-sans: Outfit, sans-serif;
     --font-wordmark: Zarathustra, serif;
     --text-*: initial;
-    --text-xs: 0.75rem; /* 12px, meta, status, tooltips */
-    --text-sm: 0.875rem; /* 14px, control labels */
-    --text-base: 1rem; /* 16px, body */
-    --text-lg: 1.125rem; /* 18px, slider readout */
-    --text-xl: 1.5rem; /* 24px, number fields */
-    --text-wordmark: 3rem; /* 48px */
-    --text-display: 6rem; /* 96px, loader */
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.5rem;
+    --text-wordmark: 3rem;
+    --text-display: 6rem;
 
     /* Shadows */
-    /* --shadow-*: initial; */
     --shadow-pill: 0 1px 3px #00000011;
     --shadow-artboard: 0 2px 12px #0000000d;
     --shadow-pop: 0 4px 16px #0000001a;
@@ -125,7 +124,7 @@
     --color-accent-foreground: var(--white);
 }
 
-/* Range thumbs need a vendor pseudo-element each; one rule per engine so neither invalidates the other. */
+/* Range thumbs */
 @custom-variant thumb {
     &::-webkit-slider-thumb {
         @slot;

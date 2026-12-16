@@ -7,12 +7,13 @@
         "dev": "next dev",
         "build": "next build",
         "start": "next start",
-        "lint": "eslint .",
+        "lint": "eslint . && pnpm lint:comments",
         "typecheck": "tsc --noEmit",
         "test": "tsx --test tests/studio.test.ts",
         "test:browser": "node tests/smoke.mjs",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
+        "lint:comments": "node scripts/check-comments.mjs --labels",
         "lint:tw": "node scripts/check-tw-classes.mjs"
     },
     "dependencies": {

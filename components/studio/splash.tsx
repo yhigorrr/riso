@@ -12,7 +12,7 @@ export default function Splash({ step }: { step: number }) {
     useEffect(() => {
         shownAt.current = performance.now();
     }, []);
-    // one step at a time, each held at least 400ms
+    // Steps
     useEffect(() => {
         if (step <= shown) return;
         const timer = setTimeout(
@@ -24,13 +24,13 @@ export default function Splash({ step }: { step: number }) {
         );
         return () => clearTimeout(timer);
     }, [step, shown]);
-    // fill to 100%, then hold before the studio shows
+    // Exit
     useEffect(() => {
         if (shown < STEPS.length - 1) return;
         const timer = setTimeout(() => setDone(true), 1900);
         return () => clearTimeout(timer);
     }, [shown]);
-    // never stuck
+    // Timeout
     useEffect(() => {
         const timer = setTimeout(() => setShown(STEPS.length - 1), 8000);
         return () => clearTimeout(timer);
@@ -45,7 +45,7 @@ export default function Splash({ step }: { step: number }) {
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0.5, ease: "easeOut" }}
                     >
-                        {/* Phone: the studio's frame and panel */}
+                        {/* Phone frame */}
                         <div className="flex flex-col items-center justify-center gap-6 max-phone:rounded-3xl max-phone:bg-muted max-phone:in-data-embed:rounded-none">
                             <div className="text-display">
                                 <Wordmark

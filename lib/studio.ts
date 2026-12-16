@@ -254,7 +254,6 @@ export function makeRecipe(name: Composition = "shapes"): Recipe {
     if (name === "night") {
         base.inks = ["#fa5d46", "#2ac7f6", "#ffe329", "#141414"];
         base.texture = { ...textures.Fine, grain: 25 };
-        // Type sits on a 24px margin
         base.elements = [
             label("heading", "NIGHT / SHIFT", 22.5, 228.8),
             element("moon", "pebble", "", 0, 27.3, 69.9, 588, 0, 1.176, 1.2),

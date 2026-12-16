@@ -1,6 +1,5 @@
 import type { OverlapModel, RGB } from "@/types/riso";
 
-// a colour per subset of plates, by bitmask: 0 is paper, 3 is A+B
 export function buildPalette(
     inks: RGB[],
     overlapModel: OverlapModel = "spot",
@@ -15,7 +14,7 @@ export function buildPalette(
         );
         if (overlapModel === "multiply") return product;
         if (overrides[mask]) return overrides[mask];
-        // spot: the product's hue, dark overlaps lifted
+        // Spot
         const softened = product.map(
             (v, c) =>
                 v * 0.8 + (members.reduce((sum, ink) => sum + ink[c], 0) / members.length) * 0.2,

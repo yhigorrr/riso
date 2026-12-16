@@ -12,7 +12,7 @@ export default function CompositionPanel({
     onChange: (id: Composition) => void;
 }) {
     return (
-        <ControlSection title="Starting points" index="01">
+        <ControlSection title="Starting points">
             <div className="print-presets grid grid-cols-4 gap-x-2 gap-y-3">
                 {(Object.keys(compositions) as Composition[]).map((id, i) => (
                     <button

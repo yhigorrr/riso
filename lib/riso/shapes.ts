@@ -1,7 +1,4 @@
-/* cut-paper forms: SVG paths in a 100 x 100 box, even-odd */
-
 const f = (n: number) => +n.toFixed(2);
-// a point `r` out from the centre at angle `a`, pushed `side` square to that ray
 const at = (r: number, a: number, side = 0) =>
     `${f(50 + r * Math.cos(a) - side * Math.sin(a))} ${f(50 + r * Math.sin(a) + side * Math.cos(a))}`;
 const circle = (r: number, cx = 50, cy = 50) =>
@@ -14,7 +11,6 @@ const SAW = { root: 38, tip: 49.5, lean: 0.12 };
 export const SAWBLADE =
     `M${at(SAW.root, 0)}${Array.from({ length: TEETH }, (_, i) => {
         const a = i * step;
-        // hooked face, then the back sweeping down to the next gullet
         return (
             `Q${at(46, a + 0.12 * step)} ${at(SAW.tip, a - SAW.lean * step)}` +
             `Q${at(50, a + 0.5 * step)} ${at(SAW.root, a + step)}`
@@ -23,7 +19,7 @@ export const SAWBLADE =
 
 export const RING = circle(50) + circle(85 / 3.1);
 
-// Hand-cut rounds: a few slow wobbles on the radius
+// Hand-cut rounds
 const blob = (r: (a: number) => number, cx = 50, cy = 50) =>
     Array.from({ length: 180 }, (_, i) => {
         const a = (i / 180) * Math.PI * 2;

@@ -5,7 +5,7 @@ const KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 // Own visits
 const mine = /(^|; )me=1/.test(document.cookie);
 
-// Tiles framed by anything but the live site
+// Foreign embeds
 const framed =
     new URLSearchParams(location.search).has("embed") &&
     !document.referrer.startsWith("https://www.yhigorrr.xyz/");

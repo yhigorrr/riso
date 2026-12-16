@@ -6,7 +6,7 @@ import { ControlSection } from "./controls";
 import type { UpdateRecipe } from "@/lib/use-recipe";
 export default function InkPanel({ recipe, update }: { recipe: Recipe; update: UpdateRecipe }) {
     return (
-        <ControlSection title="Inks" index="02">
+        <ControlSection title="Inks">
             <div className="mb-3.5 grid grid-cols-4 gap-2.5">
                 {palettes.map((p) => {
                     const chosen = p.colors.every((c, i) => recipe.inks[i] === c);

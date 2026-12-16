@@ -1,5 +1,3 @@
-// Flags Tailwind classes with a canonical v4 spelling (what IntelliSense squiggles). --fix rewrites them.
-// Usage: node scripts/check-tw-classes.mjs [--fix] [--css app/globals.css] [extra dirs...]
 import { readFileSync, readdirSync, statSync, writeFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
@@ -57,7 +55,6 @@ for (const file of [...walk(root), ...extra.flatMap((d) => [...walk(path.resolve
                 if (!/[-:[]/.test(t) || !ds.candidatesToCss([t])[0]) continue;
                 const [canon] = ds.canonicalizeCandidates([t], { rem: 16 });
                 if (!canon || canon === t) continue;
-                // rem brackets stay unless they land on a whole step
                 if (/rem\]/.test(t) && !/-\d+$/.test(canon)) continue;
                 count++;
                 console.log(

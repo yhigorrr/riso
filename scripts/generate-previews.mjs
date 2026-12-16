@@ -1,7 +1,7 @@
 import { chromium } from "@playwright/test";
 import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 
-// Thumbnail size, twice the largest display width
+// Thumbnail size
 const WIDTH = 240;
 const HEIGHT = 288;
 
@@ -21,7 +21,7 @@ try {
     });
     await page.goto(process.env.RISO_URL || "http://localhost:3000");
     await page.locator(".print-engine canvas[data-ready=true]").waitFor();
-    // loading splash covers the artboard until it leaves
+    // Splash
     await page
         .locator("[role=status]", {
             hasText: /Warming up the press|Setting the type|Inking the drums|Ready to print/,

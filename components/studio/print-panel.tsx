@@ -13,7 +13,7 @@ export default function PrintPanel({ recipe, update }: { recipe: Recipe; update:
         Object.entries(textures).find(([, preset]) => JSON.stringify(preset) === texture)?.[0] ??
         null;
     return (
-        <ControlSection title="Impression" index="03">
+        <ControlSection title="Impression">
             <p className="mb-2.5 text-sm">Paper</p>
             <div className="mb-5 flex items-center gap-2">
                 <Select
