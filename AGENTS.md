@@ -98,6 +98,21 @@ Run `pnpm lint` (which also fails on any comment beyond a short section label),
 exports, editing, persistence and the phone layout. Do not commit `.verification` or build
 output.
 
+## Landing a change
+
+Open a pull request only when asked to land a change. Every change reaches `main` through one,
+squashed to a single commit, and GitHub refuses the merge until the `checks` job passes.
+
+- Merge it yourself once the checks pass if nothing anyone sees or feels has changed: logic
+  fixes, refactors, tests and dependency updates.
+- Leave it open for yhigor if it changes the print, layout, colour, type, motion, copy or how
+  editing behaves. The README, this file and the checks wait for him too.
+- If you are not sure which it is, leave it open.
+
+A pull request that waits shows rendered options side by side, or before and after when there is
+only one, on desktop and phone. Write it as the agent. The `Pick` line is yhigor's: leave it
+empty, and never comment or approve as if you were him, even though you use his account.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
